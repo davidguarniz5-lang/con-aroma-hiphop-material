@@ -1,0 +1,7 @@
+Algunos videos pesan más de 90 MB y se partieron (GitHub no acepta archivos de más de 100 MB).
+Cada video partido tiene archivos que terminan en .part_aa, .part_ab, .part_ac...
+Para reunirlo (Mac / Linux), en su carpeta:
+  cat NOMBRE.ext.part_* > NOMBRE.ext
+En Windows (símbolo del sistema):
+  copy /b NOMBRE.ext.part_aa + NOMBRE.ext.part_ab + NOMBRE.ext.part_ac NOMBRE.ext
+(usar solo las partes que existan, en orden alfabético)
