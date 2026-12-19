@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<!-- Lower third CON AROMA HIP HOP: formas vectoriales en su posición final (fondo transparente). Capas en orden. -->
+<defs><linearGradient id="gBloque" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDA417"/><stop offset="1" stop-color="#F58821"/></linearGradient>
+<linearGradient id="gTapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01E0E7"/><stop offset="1" stop-color="#3082E9"/></linearGradient></defs>
+<g id="secundaria"><polygon points="299.2,922 1159.2,922 1150.0,962 290.0,962" fill="#9E16FD"/></g>
+<g id="volumen_franja" transform="translate(10,10)"><polygon points="271.7,828 1481.7,828 1460.0,922 250.0,922" fill="#3B005F"/></g>
+<g id="franja_principal"><polygon points="271.7,828 1481.7,828 1460.0,922 250.0,922" fill="#07060B"/>
+<polygon points="271.7,828 287.7,828 266.0,922 250.0,922" fill="url(#gTapa)"/>
+<polygon points="251.6,828 1461.6,828 1460.0,835 250.0,835" fill="#01E0E7"/></g>
+<g id="bloque_identidad"><polygon points="1477.4,800 1727.4,800 1690.0,962 1440.0,962" fill="#A8530F" transform="translate(10,10)"/>
+<polygon points="1477.4,800 1727.4,800 1690.0,962 1440.0,962" fill="#000000"/>
+<polygon points="1480.8,806 1718.5,806 1683.8,956 1446.2,956" fill="url(#gBloque)"/></g>
+<g id="buseta"><image xlink:href="capas/buseta_original_escalada.png" x="0" y="0" width="280" height="300" transform="translate(1438,658)"/></g>
+</svg>
