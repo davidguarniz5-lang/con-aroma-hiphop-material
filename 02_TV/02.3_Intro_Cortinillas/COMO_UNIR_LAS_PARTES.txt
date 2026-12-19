@@ -1,0 +1,4 @@
+La secuencia PNG de la cortinilla (211 MB) se partió en 3 trozos por el límite de 100 MB de GitHub.
+Para reunirla:
+  cat CORTINILLA_CON_AROMA_HIP_HOP_2027_PNG_RGBA_30fps.zip.part_* > CORTINILLA_CON_AROMA_HIP_HOP_2027_PNG_RGBA_30fps.zip
+(en Windows: copy /b CORTINILLA_CON_AROMA_HIP_HOP_2027_PNG_RGBA_30fps.zip.part_aa + CORTINILLA_CON_AROMA_HIP_HOP_2027_PNG_RGBA_30fps.zip.part_ab + CORTINILLA_CON_AROMA_HIP_HOP_2027_PNG_RGBA_30fps.zip.part_ac CORTINILLA_CON_AROMA_HIP_HOP_2027_PNG_RGBA_30fps.zip)
