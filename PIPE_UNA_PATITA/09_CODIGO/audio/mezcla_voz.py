@@ -18,8 +18,8 @@ for a,b in iv: duck=np.maximum(duck,np.clip(np.minimum((tt-a+.16)/.14,(b+.36-tt)
 duck=(duck*duck*(3-2*duck))[:,None]; baja=lambda d: 10**(-d*duck/20); auto=lambda P: np.interp(tt,[p[0] for p in P],[db(p[1]) for p in P])[:,None]
 seg=lambda x,a,b: round(20*np.log10(np.sqrt((x[int(a*SR):int(b*SR)]**2).mean())+1e-9),1); hab=lambda x: filt(x.mean(1),'band',[300,4000])
 def mezclar(auto_mus,niv=None,bajada=8,cola=.6,golpes=-6.5):
-    q=dict(piano=-33,cuerdas=-31,guit=-29.5,perc=-27.5,bajo=-27,tromp=-34,amb=-38,det=-31); q.update(niv or {}); vacio=lambda x: np.abs(x).max()<1e-7; no=lambda x,l: x*0 if vacio(x) else norm(x,l)
-    mus=no(pi_,q['piano'])+no(cu,q['cuerdas'])+no(gu,q['guit'])+no(pe,q['perc'])+no(ba,q['bajo'])+no(tr,q['tromp']); mus=mus-.45*(mus-filt(mus,'low',1100,1))*duck; mus*=baja(bajada)*auto(auto_mus)
+    q=dict(piano=-33,cuerdas=-31,guit=-29.5,perc=-27.5,bajo=-27,tromp=-34,amb=-38,det=-31,cancion=-20.5); q.update(niv or {}); vacio=lambda x: np.abs(x).max()<1e-7; no=lambda x,l: x*0 if vacio(x) else norm(x,l)
+    mus=no(pi_,q['piano'])+no(cu,q['cuerdas'])+no(gu,q['guit'])+no(pe,q['perc'])+no(ba,q['bajo'])+no(tr,q['tromp']); mus=mus+(bus['cancion'][:N]*db(q['cancion']) if 'cancion' in bus else 0); mus=mus-.45*(mus-filt(mus,'low',1100,1))*duck; mus*=baja(bajada)*auto(auto_mus)
     g=go*0 if vacio(go) else np.tanh(go/np.abs(go).max()*1.8)*db(golpes)*baja(bajada+1); d=np.tanh(no(det,q['det'])*1.5)/1.5*baja(bajada); a=no(am,q['amb'])*baja(5)
     resto=mus+g+d+a; n=int(DUR*SR); fin=np.ones(N); k=int(cola*SR); fin[n-k:n]=np.linspace(1,0,k)**1.3; fin[n:]=0; ini=np.minimum(1,np.arange(N)/SR/.05); mix=(vs+resto)*(fin*ini)[:,None]
     sf.write(f'{O}/mezcla_previa.wav',(mix[:n]/max(1,np.abs(mix).max()/.95)).astype(np.float32),SR); HV,HR=hab(vs),hab(resto); w=[]

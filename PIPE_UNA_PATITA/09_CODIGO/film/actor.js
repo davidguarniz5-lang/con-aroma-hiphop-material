@@ -11,7 +11,7 @@
   const samp = (a, t, hz) => { const x = clamp(t * hz, 0, a.length - 1.001), i = Math.floor(x); return lerp(a[i], a[i + 1], x - i); };
   const mouth = (t, k = .86) => ({ open: samp(M[0], t, HZ) * k, wide: samp(M[1], t, HZ), round: samp(M[2], t, HZ) }), energy = t => samp(EN, t, 60);
   // parpadeos: cada 2,3-4,4 s, a veces doble
-  const BL = (() => { const r = []; let t = 1.9; for (let i = 0; t < 90; i++) { r.push(t); if (rnd(i + 7) > .78) r.push(t + .30); t += 2.3 + 2.1 * rnd(i); } return r; })();
+  const BL = (() => { const r = []; let t = 1.9; for (let i = 0; t < 420; i++) { r.push(t); if (rnd(i + 7) > .78) r.push(t + .30); t += 2.3 + 2.1 * rnd(i); } return r; })();
   const blink = t => { let b = 0; for (const q of BL) if (t > q && t < q + .24) { const x = (t - q) / .24; b = Math.max(b, x < .35 ? ss(0, .35, x) : 1 - ss(.45, 1, x)); } return b; };
   const N1 = (x, k) => noise(x + 50, k * 3.7 + 9.1, k);
   function state(t, o = {}) {
