@@ -1,0 +1,18 @@
+{"guion": [
+["s1", "¿Qué pasaría | si fueras un asesino | serial en Colombia... | durante siete días?", 0.95],
+["s2", "No sería como | en las películas. | Sin gloria. | Sin música de héroe. | Solo miedo, | víctimas | y consecuencias.", 0.60],
+["s3", "Y todo comenzaría | mucho antes de que | te dieras cuenta.", 0.60],
+["s4", "Día uno. | Crees que tienes | el control. | Tomas una decisión... | que destruye vidas.", 1.00],
+["s5", "Y mientras tú | sigues con tu día, | alguien pierde | a una persona | que jamás | volverá a casa.", 0.70],
+["s6", "Día dos. | La desaparición ya | tiene un rostro, | un nombre... | y una familia | que pregunta | dónde está.", 0.95],
+["s7", "Para ellos, | esto no es una | historia de internet. | Es una | pesadilla real.", 0.50],
+["s8", "Día tres. | Ya no puedes ignorar | las consecuencias. | Los investigadores | reconstruyen | lo que pasó. | Y cada dato | trae más preguntas.", 0.95],
+["s9", "Día cuatro. | El barrio cambia | sus rutinas. | Las familias | sienten miedo... | y la tranquilidad | desaparece.", 0.90],
+["s10", "Día cinco. | La noticia llega | a los medios. | Todo el país | habla del caso. | Pero detrás | de cada titular... | hay una familia | que exige justicia.", 0.90],
+["s11", "Día seis. | La presión se vuelve | insoportable. | Ya no puedes | fingir... | que nada ocurrió.", 1.00],
+["s12", "Día siete. | Lo que comenzó | como una decisión, | se convirtió | en una pesadilla.", 1.05],
+["s13", "Ya no es | una fantasía. | Es un caso criminal, | con víctimas, | y una justicia | que debe responder.", 0.55],
+["s14", "Siete días | bastaron... | para destruir | muchas vidas.", 0.90],
+["s15", "El crimen no te | convierte en leyenda. | Te convierte | en responsable | del daño que causas.", 1.25],
+["s16", "Soy Pípe. | Y esta es una historia | que nunca debería | convertirse | en realidad.", 0.70]
+], "final": 3.7, "pausas": {",": 0.24, ".": 0.42, "…": 0.55, "": 0.14}}
