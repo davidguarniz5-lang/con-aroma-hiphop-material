@@ -45,7 +45,7 @@ const velo = (k, c = '4,6,16') => { if (k > 0) { C.fillStyle = `rgba(${c},${clam
 const degr = (y0, y1, a0, a1) => { const g = C.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(4,8,22,${a0})`); g.addColorStop(1, `rgba(4,8,22,${a1})`); C.fillStyle = g; C.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
 export async function cuadro(t) {
   t = clamp(t, 0, T.end - .001); C.globalAlpha = 1; const q = OPT.prueba;
-  if (q === 'A') { await juego(t); if (!OPT.limpio) { degr(1280, 1640, 0, .34); degr(1640, 1920, .34, .20); titulo(t, .35, T.a2 - .02, 'SECRETO 1', ['Demasiados', 'jardines'], 362); subt(t, [4, 5]); } }
+  if (q === 'A') { await juego(t); if (!OPT.limpio) { degr(1280, 1640, 0, .34); degr(1640, 1920, .34, .20); titulo(t, .35, T.a2 - .02, 'SECRETO 1', ['Demasiados', 'jardines'], 362); subt(t, [4, 5], 1592); } }
   else { const [sc, o] = q === 'B' ? noche(t) : dia(t); post.render(sc, cam, o); C.drawImage(ren.domElement, 0, 0); if (!OPT.limpio) { degr(1300, 1640, 0, q === 'B' ? .30 : .26); degr(1640, 1920, q === 'B' ? .30 : .26, .15); if (q === 'C') titulo(t, T.sec - .10, T.end - .15, 'SECRETO 2', ['El girasol'], 372); if (q === 'B') titulo(t, T.diez - .12, T.end - .2, 'PLANTS VS. ZOMBIES', ['10 secretos'], 400); subt(t, q === 'B' ? [1] : [6], q === 'B' && t >= T.y - .12 ? 1622 : 1545); } }
   velo(1 - ss(0, .35, t)); velo(ss(T.end - .32, T.end - .02, t)); return cv;
 }
