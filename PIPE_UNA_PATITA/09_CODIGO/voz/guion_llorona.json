@@ -1,0 +1,16 @@
+{"guion":[
+["a1","Anoche me pasó algo... | y todavía | me tiemblan | las patitas.",1.35],
+["a2","Salí solo, | con mi farol. | ¿Por valiente? | No. | Por hambre.",0.85],
+["a3","Y junto al río... | escuché llorar | a una mujer.",1.05],
+["a4","De pronto, | todo se calló. | Hasta las ranas.",1.35],
+["a5","Y entonces... | la vi.",1.75],
+["a6","Era ella. | La Llorona.",1.55],
+["e3","Cuentan que era | una mujer | muy hermosa, | y que el hombre | que amaba | la abandonó, | con sus hijos.",1.75],
+["e4","Una noche, | cegada por el dolor, | los llevó al río... | y el agua | se los llevó.",0.75],
+["a9","Y desde entonces, | los busca.",1.50],
+["a10","Corrí como nunca. | Y con estas patas | tan cortas... | eso no es mucho.",5.45],
+["a11","Llegué al pueblo. | La oí lejos, | muy lejos... | y pensé: | me salvé.",0.95],
+["a12","Pero dicen que, | si la escuchas cerca, | está lejos. | Y si la escuchas | lejos...",1.05],
+["e8","Está detrás de ti.",3.00],
+["a14","Shh... | sigo aquí. | Si deseas apoyarme, | cualquier aporte voluntario | me ayuda | a seguir creando. | ¡Y seguirme también!",4.30]],
+"final":1.7,"pausas":{",":0.28,".":0.46,"…":0.70,"?":0.34,":":0.34}}

@@ -108,6 +108,7 @@ precision highp float; in vec2 uv; uniform sampler2D t; uniform vec4 k; uniform 
     (p.feet || []).forEach((f, i) => rot(f[2], f[3], (i ? 1 : -1) * ((i ? s.footR : s.footL) || 0), rad(f[0], f[1], 130, 230)));
     if (p.tail && s.tail) rot(p.tail[2], p.tail[3], s.tail, rad(p.tail[0], p.tail[1], 70, 130));
     if (p.paws && s.paws) p.paws.forEach((q, i) => mov(q[0], q[1], 90, 210, s.paws[i] ? s.paws[i][0] : 0, s.paws[i] ? s.paws[i][1] : 0));
+    if (s.mueve) s.mueve.forEach(q => mov(...q));   // levanta patas al caminar
     if (p.heart && s.heart) mov(p.heart[0], p.heart[1], p.heart[2], p.heart[2] * 1.4, 0, 0, s.heart);
     if (s.wideEye) p.eyes.forEach(e => mov(e.c[0], e.c[1], e.rx * .8, e.rx * 1.7, 0, -4 * s.wideEye, .13 * s.wideEye));
     if (s.lookx || s.looky) p.eyes.forEach(e => mov(e.c[0], e.c[1], e.rx * .3, e.rx * 1.25, 9 * (s.lookx || 0), 7 * (s.looky || 0)));

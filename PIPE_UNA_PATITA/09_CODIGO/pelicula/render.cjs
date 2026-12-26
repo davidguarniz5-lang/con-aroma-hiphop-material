@@ -4,7 +4,7 @@ const DATA = process.env.PIPE_DATOS || path.join(__dirname, '..', '..', '10_PROD
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf' };
 const srv = http.createServer((q, a) => { const u = decodeURIComponent(q.url.split('?')[0]), f = /^\/(capas|poses|datos)\//.test(u) ? path.join(DATA, u) : (u.startsWith('/film/') ? path.join(__dirname, '..', u) : path.join(__dirname, u)); fs.readFile(f, (e, d) => { if (e) { console.log('404', u); a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); a.end(d); }); });
 (async () => {
-  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/pelicula.html`, navs = [];  // un navegador por hilo: cada uno con su propio proceso grafico
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/${process.env.PELICULA || 'pelicula'}.html`, navs = [];  // un navegador por hilo: cada uno con su propio proceso grafico
   const open = async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); navs.push(b); const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && console.log('LOG', m.text())); await p.goto(url); await p.waitForFunction(() => window.listo); const T = await p.evaluate(o => Pel.init(o), OPT); return [p, T]; };
   const [mode, A, B, C] = process.argv.slice(2), t0 = Date.now();
   if (mode === 'stills') {
