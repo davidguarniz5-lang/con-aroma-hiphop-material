@@ -24,9 +24,10 @@ PELICULA=carteles PIPE_DATOS=10_PRODUCCION/video_3 node 09_CODIGO/pelicula/rende
 python 09_CODIGO/audio/partitura_carteles.py 10_PRODUCCION/video_3/datos <salida>   # audio del video 3 (voz_limpia.wav: 05_VOZ/video_3/voz_completa_video_3.flac pasada a WAV)
 PELICULA=siete PIPE_DATOS=10_PRODUCCION/video_4 node 09_CODIGO/pelicula/render.cjs video salida.mp4   # video 4
 python 09_CODIGO/audio/partitura_siete.py 10_PRODUCCION/video_4/datos <salida>   # audio del video 4 (voz_limpia.wav: 05_VOZ/video_4/voz_completa_video_4.flac pasada a WAV)
+OPT='{"prueba":"B"}' PELICULA=pruebas PIPE_DATOS=<datos> node 09_CODIGO/pelicula/render.cjs video salida.mp4   # pruebas visuales del video 5: B patio de noche, C jardín de día (A usa tomas del juego que no están en este repositorio)
 python 09_CODIGO/voz/hablar.py "Texto" salida.wav          # voz de PIPE
 node 09_CODIGO/kit/kit.cjs .                               # láminas y plantillas
 node 09_CODIGO/kit/herramienta.cjs 07_GRAFICOS/AVANCE_DE_PIPE.html
 ```
 
-Fuentes Baloo 2 y Manrope, licencia OFL. three.js y opentype.js, licencia MIT. Las ilustraciones de PIPE son del proyecto.
+Fuentes Baloo 2, Manrope y Outfit, licencia OFL. three.js y opentype.js, licencia MIT. Las ilustraciones de PIPE son del proyecto.
