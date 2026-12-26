@@ -44,7 +44,7 @@ tema(c.b1,c.b3,1.,1.,1.); stab(c.b1,[57,64,69,72],.9); tema(c.b3,c.b4,.72,.9,.35
 if not SIN: # alguien se mueve en el patio: se corta el tema
     cuerdas(c.b5+.02,[45,52,56,59],c.b6-c.b5+.1,.55,.10); dron(c.b5,c.b7,[33,34],.55,.15); cuerdas(c.b6-.02,[44,50,53,59,62],c.b7-c.b6,.75,.06); [M('piano',c.b5+.22+i*.21,marimba(m,.8),.45,.2) for i,m in enumerate((69,68,67,66,65,64)) if c.b5+.22+i*.21<c.b6]
     [M('perc',t,golpe(48,.25,.05),.75) for t in rejilla(c.b5+.05,c.b7-.1,.42)]
-tema(c.g5+.02,c.g7-.02,1.,1.,1.); stab(c.g5+.02,[57,64,69,76],.9); stab(c.g6,[53,60,65,69],.7); stab(c.eran,[56,59,64,68],.8); stab(c.zfin,[57,60,64,69],1.); M('bajo',c.zfin,tuba(33,.8,1),1.); M('perc',c.zfin,bombo(1),1.); M('piano',c.fin+.10,marimba(81,.8),.55)
+tema(c.g5+.02,c.g7-.02,1.,1.,1.); stab(c.g5+.02,[57,64,69,76],.55); stab(c.g6,[53,60,65,69],.7); stab(c.eran,[56,59,64,68],.8); stab(c.zfin,[57,60,64,69],1.); M('bajo',c.zfin,tuba(33,.8,1),1.); M('perc',c.zfin,bombo(1),1.); M('piano',c.fin+.10,marimba(81,.8),.55)
 # ---------- sonidos: cada uno responde a algo que se ve
 salta_(c.g1+.02,.7); GG(c.g1+.03,golpe(120,.12,.5),.6); X(c.g1+.10,pop(500,210,.10),.55,.3)                       # el lanzaguisantes dispara
 corte(c.g2,.75); [X(c.g2+.10+q,filt(rn(int(.09*SR)),'band',[300,1500])*np.hanning(int(.09*SR))*.7,.30,p) for q,p in ((0,-.4),(.19,.4))]
@@ -56,11 +56,11 @@ cruza(c.b2-.10,.24,.20,700,3000); per=.33; [(salta_(c.b2+per*(i-.2),.35,-.2+.1*i
 [X(c.b2+.30+q,rms_(filt(rn(int(.20*SR)),'band',[1600,6000])*np.hanning(int(.20*SR))),.34,p) for q,p in ((0,.5),(.36,.2),(.62,-.4))]      # hojas que rozan la camara
 cruza(c.b3-.10,.26,.26,2400,500); agua(c.toque,.42,.7,.35); [X(c.toque+q,gota(w),.5,.35) for q,w in ((.24,620),(.50,760),(.74,900))]
 A(c.b1,rms_(filt(rn((int((c.b5-c.b1)*SR),2)),'band',[260,900],1)*lento(int((c.b5-c.b1)*SR),2.2,.2)[:,None])*orilla(int((c.b5-c.b1)*SR),.2,.3)[:,None],.5); grillos(c.b1,c.b7,.9)
-corte(c.b4,.55); X(c.b4+.06,pop(320,760,.12),.45,-.2); X(c.todos,campana(88,1.,.8),.13); X(c.todos+.06,campana(93,1.,.8),.12,.2)
+[(corte(q,.5),X(q+.03,pop(320+80*i,760+120*i,.12),.42,-.2+.2*i)) for i,q in enumerate((c.b4,c.r1,c.r2))]; X(c.todos,campana(88,1.,.8),.13); X(c.todos+.06,campana(93,1.,.8),.12,.2)
 X(c.ruido-.02,rms_(filt(rn(int(.34*SR)),'band',[700,4500])*(.3+.7*np.abs(np.sin(pi2*9*np.arange(int(.34*SR))/SR)))*np.hanning(int(.34*SR))),1.1,.75); GG(c.ruido+.14,golpe(46,.9,.05),1.); cruza(c.ruido+.10,.24,.30,500,2800)                       # algo se mueve entre las matas
 GG(c.b6,golpe(36,1.3,.04),1.1); trueno(c.b6+.02,.30,1.4); GG(c.b6+.42,golpe(46,.30,.03),.8); GG(c.b6+.59,golpe(40,.30,.02),.55)
-salta_(c.salto-.02,.9,-.3); cruza(c.salto,c.cae-c.salto+.05,.34,500,2600); agua(c.cae,1.05,1.1); GG(c.cae,golpe(44,.8,.2),1.1)
-[GG(t,golpe(66,.30,.30),.8) for t in (c.g5+.04,c.uno)]; X(c.uno,campana(81,1.1,.8),.18); corte(c.g6,.8); cruza(c.g7-.10,.26,.28,2600,500)
+salta_(c.salto-.02,.9,-.3); cruza(c.salto,c.cae-c.salto+.05,.34,500,2600); agua(c.cae,.85,1.1); GG(c.cae,golpe(44,.8,.2),1.1)
+[GG(t,golpe(66,.30,.30),.55) for t in (c.g5+.04,c.uno)]; X(c.uno,campana(81,1.1,.8),.18); corte(c.g6,.8); cruza(c.g7-.10,.26,.28,2600,500)
 corte(c.g7,.75); GG(c.zfin,golpe(40,1.2,.05),1.1); [X(c.eran-.12+q,filt(rn(int(.12*SR)),'band',[260,1300])*np.hanning(int(.12*SR))*.7,.32,p) for q,p in ((0,-.4),(.22,.4),(.46,-.1))]
 import mezcla_voz as mz
-mz.mezclar([(0,3),(c.g4,1),(c.b1,3),(c.b2-.3,1.5),(c.b3,2.5),(c.b5,1),(c.b7,1),(c.g5,3),(c.fin,3.5),(c.end,3)],dict(guit=-28,perc=-25.5,bajo=-26,tromp=-31,piano=-28.5,cuerdas=-30,amb=-40,det=-29),bajada=8,cola=.35,golpes=-7.5)
+mz.mezclar([(0,3),(c.g4,1),(c.b1,3),(c.b2-.3,1.5),(c.b3,2.5),(c.b5,1),(c.b7,1),(c.g5,1),(c.g6-.1,3),(c.fin,3.5),(c.end,3)],dict(guit=-28,perc=-25.5,bajo=-26,tromp=-31,piano=-28.5,cuerdas=-30,amb=-40,det=-29),bajada=8,cola=.35,golpes=-7.5)

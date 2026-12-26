@@ -8,9 +8,9 @@ let ren, post, cam, P1, R, TL, OPT, S1, S2, WD, T = {}, TOM; const N = (t, k) =>
 /* palabras de la narración que mandan en el montaje */
 const ANT = .05;
 export async function init(o) {
-  OPT = o; TL = await (await fetch('/datos/timeline.json')).json(); TOM = await (await fetch('/datos/tomas.json')).json(); await document.fonts.load('80px Lilita', 'Aáñ¿¡'); WD = TL.lines.flatMap(l => l.words); const w = i => WD[i].t - ANT;
+  OPT = o; TL = await (await fetch('/datos/timeline.json')).json(); TOM = await (await fetch('/datos/tomas.json')).json(); await document.fonts.load('80px Lilita', 'Aáñ¿¡'); WD = TL.lines.flatMap(l => l.words.map((w, j) => j ? w : { ...w, br: 1 })); const w = i => WD[i].t - ANT;
   Object.assign(T, { g1: 0, g2: w(2) - .02, g3: w(3) + .02, g4: w(6), b1: w(10) - .10, b2: w(15), b3: w(20) + .02, b4: w(25), b5: w(28), b6: w(33), b7: w(36) - .04, g5: w(37), g6: w(40), g7: w(42), end: TL.dur, diez: w(4), zomb: w(2), conoce: w(9), soy: w(10), pipe: w(11), noche: w(14), piscina: w(24), todos: w(27), ojo: w(29), ultimo: w(32), personal: w(35), listo: w(36), uno: w(39), malos: w(41), eran: w(43), zfin: w(44), fin: WD.at(-1).e });
-  T.toque = T.b3 + .34; T.salto = T.b7 + .16; T.cae = T.g5 - .10; T.ruido = T.b5 + .02;
+  T.r1 = T.b4 + (T.b5 - T.b4) * .36; T.r2 = T.b4 + (T.b5 - T.b4) * .68; T.toque = T.b3 + .34; T.salto = T.b7 + .16; T.cae = T.g5 - .10; T.ruido = T.b5 + .02;
   Actor.prep(TL); if (o.solo !== 'juego') { ren = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); ren.setSize(W, H, false); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; post = new Post(ren, W, H, { nd: 48 }); cam = new THREE.PerspectiveCamera(46, W / H, .05, 160); await Rig.init('/capas'); P1 = new PipeSprite(1400); R = patio({ noche: true }); R.s.add(P1.g); P1.m.rotation.order = 'YXZ'; S1 = new Salpica(130, .42, false); S2 = new Salpica(420, .62); R.s.add(S1.g, S2.g); }
   return T;
 }
@@ -64,9 +64,12 @@ const entra = (u, k = .16) => k * Math.exp(-11 * u);          // golpe de cámar
 async function juego(t) {
   const u = (a, b) => clamp((t - T[a]) / (T[b] - T[a]), 0, 1), d = a => t - T[a];
   if (t < T.g2) await toma('planta', d('g1') + .10, lerp(.30, .27, u('g1', 'g2')), .47, 1.36 + entra(d('g1'), .30) + .10 * u('g1', 'g2'), .02 * (1 - u('g1', 'g2')));
-  else if (t < T.g3) await toma('lentos', d('g2') + .5, lerp(.42, .62, sm(u('g2', 'g3'))), .42, 1.32 + entra(d('g2')) + .10 * u('g2', 'g3'), -.02);
+  else if (t < T.g3) await toma('lentos', d('g2') + .5, lerp(.38, .47, sm(u('g2', 'g3'))), .42, 1.32 + entra(d('g2')) + .10 * u('g2', 'g3'), -.02);
   else if (t < T.g4) await toma('tumba', d('g3') + .10, .5, .50, 1.06 + entra(d('g3'), .10) + .14 * u('g3', 'g4'));
-  else if (t < T.b1 + .14) { const v = u('g4', 'b1'), z = 1.02 + entra(d('g4'), .12) + .16 * v + 1.0 * ei(ss(.62, 1, v)); await toma('alberca', d('g4') + .2, lerp(.46, .40, v), lerp(.40, .47, v), z, .05 * ei(v)); }
+  else if (t < T.b1 + .14) { const v = u('g4', 'b1'), z = 1.02 + entra(d('g4'), .12) + .16 * v + 1.0 * ei(ss(.62, 1, v)); await toma('alberca', d('g4') + .04, lerp(.46, .40, v), lerp(.40, .47, v), z, .05 * ei(v)); }
+  else if (t < T.r1) await toma('flor', d('b4') + .35, .5, .47, 1.12 + entra(d('b4'), .40) + .10 * u('b4', 'r1'), .05 * (1 - u('b4', 'r1')));
+  else if (t < T.r2) await toma('horda', d('r1') + .5, lerp(.42, .52, u('r1', 'r2')), .56, 1.22 + entra(d('r1'), .30), -.02);
+  else if (t < T.b5) await toma('horda', d('r2') + 1.1, lerp(.50, .54, u('r2', 'b5')), .405, 1.95 + entra(d('r2'), .5) + .12 * u('r2', 'b5'), .03);
   else if (t < T.g6) await toma('tropa', d('g5') + .4, lerp(.60, .74, sm(u('g5', 'g6'))), .66, 1.24 + entra(d('g5'), .34) + .06 * u('g5', 'g6'));
   else if (t < T.g7) await toma('foco', d('g6') + .9, lerp(.55, .60, u('g6', 'g7')), .36, 1.34 + entra(d('g6')) + .10 * u('g6', 'g7'));
   else { const v = clamp(d('g7') / (T.end - T.g7), 0, 1); await toma('cerco', d('g7') + .1, lerp(.70, .82, sm(clamp(v * 1.6, 0, 1))), lerp(.42, .36, v), 1.14 + entra(d('g7')) + .42 * sm(v), .03 * v); }
@@ -92,11 +95,11 @@ function rotulos(t) {
 }
 const velo = (k, col = '4,6,16') => { if (k > 0) { C.fillStyle = `rgba(${col},${clamp(k, 0, 1)})`; C.fillRect(0, 0, W, H); } };
 export async function cuadro(t) {
-  t = clamp(t, 0, T.end - .001); C.setTransform(1, 0, 0, 1, 0, 0); C.globalAlpha = 1; const en3D = t >= T.b1 && t < T.g5;
+  t = clamp(t, 0, T.end - .001); C.setTransform(1, 0, 0, 1, 0, 0); C.globalAlpha = 1; const en3D = t >= T.b1 && t < T.g5 && !(t >= T.b4 && t < T.b5);
   if (en3D) { const o = patioPlano(t); post.render(R.s, cam, o); C.drawImage(ren.domElement, 0, 0); } else await juego(t);
-  if (t >= T.b1 && t < T.b1 + .14) { const k = 1 - ss(0, .14, t - T.b1); X.globalAlpha = 1; await toma('alberca', t - T.g4 + .2, .40, .47, 2.18 + 5 * (t - T.b1), .05, X); C.globalAlpha = k; C.drawImage(aux, 0, 0); C.globalAlpha = 1; }
+  if (t >= T.b1 && t < T.b1 + .14) { const k = 1 - ss(0, .14, t - T.b1); X.globalAlpha = 1; await toma('alberca', t - T.g4 + .04, .40, .47, 2.18 + 5 * (t - T.b1), .05, X); C.globalAlpha = k; C.drawImage(aux, 0, 0); C.globalAlpha = 1; }
   const im = (a, k, w) => k * Math.exp(-w * Math.max(0, t - a)) * (t >= a);          // empujón óptico tras cada corte
-  zoomBlur(.55 * ei(ss(T.b1 - .20, T.b1, t)) * (t < T.b1) + im(T.b1, .50, 8) + im(T.g5 + .02, .20, 12) * (t > T.g5) + im(T.b5 + .10, .10, 14) * (t < T.b6), W / 2, H * .5);
+  zoomBlur(.55 * ei(ss(T.b1 - .20, T.b1, t)) * (t < T.b1) + im(T.b1, .50, 8) + im(T.g5 + .02, .20, 12) * (t > T.g5) + im(T.b5 + .10, .10, 14) * (t < T.b6) + (im(T.b4, .22, 14) + im(T.r1, .18, 14) * (t >= T.r1) + im(T.r2, .18, 14)) * (t < T.b5), W / 2, H * .5);
   const cor = (a, d) => t >= a - .10 && t < a ? ei((t - a + .10) / .10) * d : t >= a && t < a + .16 ? Math.exp(-22 * (t - a)) * d : 0; barrido(cor(T.b2, 300) + cor(T.g2, -300) + cor(T.g7, 280), cor(T.b3, 330) + cor(T.g6, -260));
   gotas(t); if (!OPT.limpio) { const g = C.createLinearGradient(0, 1180, 0, 1700); g.addColorStop(0, 'rgba(4,8,22,0)'); g.addColorStop(.5, 'rgba(4,8,22,.26)'); g.addColorStop(1, 'rgba(4,8,22,.10)'); C.fillStyle = g; C.fillRect(0, 1180, W, H - 1180); rotulos(t); subt(t); }
   velo(ss(T.end - .22, T.end - .02, t)); return cv;
