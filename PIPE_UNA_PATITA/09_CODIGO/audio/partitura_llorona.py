@@ -62,7 +62,7 @@ for i in range(3):
 gl=lambda t,v: (S(t,golpe(210,.25,.5),v),S(t+.03,soplo(.5,700,2600,.8,1.2),v*.35),[S(t+.12+i*.06,pop(500+90*i,900+120*i,.06),v*.18,(-1)**i*.3) for i in range(4)])
 S(c.ranas-.12,pop(180,420,.12),.25); gl(c.ranas+.26,.42)
 # silencio: solo el corazon
-[latido(c.ranas+.75+i*.82,.75+.1*i) for i in range(int((c.yent-c.ranas-.5)/.82)+1)]; bip_=np.sin(pi2*6100*np.arange(int((c.yent-c.ranas-.5)*SR))/SR)*.012; S(c.ranas+.5,bip_*np.hanning(len(bip_)),1.)
+[latido(c.ranas+.75+i*.82,.75+.1*i) for i in range(int((c.yent-c.ranas-.5)/.82)+1)]; bip_=np.sin(pi2*6100*np.arange(int((c.yent-c.ranas-.5)*SR))/SR)*.012; None
 # ---------- 3. la vi
 dron(c.yent,c.tit,[33,39.95,45,46],1.2,2.0,.004); viento(c.yent,c.cuentan,1.3,300); W(c.yent+.25,toma(1,0,5.,-2,.95),.8,.1); [latido(c.yent+.2+i*.78,.8+.05*i) for i in range(int((c.era-c.yent)/.78))]; S(c.vi-.6,riser(.62,.5),.5); caja([(c.vi+.1,81,.4,.2),(c.vi+.75,80,.4,-.2),(c.vi+1.4,74,.4,.1)])
 S(c.era,soplo(1.0,200,1500,.6,2.),.22); S(c.ella+.02,soplo(.32,900,4200,.7,2.),.40); put('trueno',c.ella+.22,trueno(2.6,1.),.9); racimo(c.ella+.20,.55,70,.75,.03,1.5); S(c.ella+.22,golpe(40,1.2,.05),.9)
@@ -111,12 +111,17 @@ corte=lambda x: x*np.interp(np.arange(N)/SR,[c.negro-.004,c.negro+.03,c.negro+.9
 v,sr=sf.read(f'{D}/voz_limpia.wav'); v=np.pad(v,(0,max(0,N-len(v))))[:N].astype(float)
 # "esta detras de ti": mitad voz, mitad susurro (la misma voz sin cuerdas vocales: solo aire)
 a,b=int((c.esta+.1)*SR),int((c.grito-.02)*SR); x=v[a:b]; from scipy.signal import stft,istft
-_,_,Z=stft(x,SR,nperseg=1024,noverlap=768); mg=np.abs(Z); k9=np.ones(7)/7; mg=np.apply_along_axis(lambda q: np.convolve(q,k9,'same'),0,mg); _,su_=istft(mg*np.exp(1j*R.uniform(0,pi2,mg.shape)),SR,nperseg=1024,noverlap=768); su_=filt(filt(su_[:len(x)],'high',500),'low',9000); su_*=np.sqrt((x**2).mean()/(su_**2).mean()); v[a:b]=.72*x+1.35*su_
+_,_,Z=stft(x,SR,nperseg=1024,noverlap=768); mg=np.abs(Z); k9=np.ones(7)/7; mg=np.apply_along_axis(lambda q: np.convolve(q,k9,'same'),0,mg); _,su_=istft(mg*np.exp(1j*R.uniform(0,pi2,mg.shape)),SR,nperseg=1024,noverlap=768); su_=filt(filt(su_[:len(x)],'high',500),'low',9000); su_*=np.sqrt((x**2).mean()/(su_**2).mean()); v[a:b]=.95*x+.55*su_
 p=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','48000','-ac','1','-i','-','-af','highpass=f=90,equalizer=f=240:t=q:w=1:g=-1,equalizer=f=3300:t=q:w=1.1:g=2.4,highshelf=f=8000:g=1.6,acompressor=threshold=-25dB:ratio=2.6:attack=8:release=140:makeup=2,deesser=i=0.25','-f','f32le','-'],input=v.astype('<f4').tobytes(),capture_output=True,check=True); v=np.frombuffer(p.stdout,'<f4')[:N].astype(float); v=np.pad(v,(0,N-len(v)))
-rms=lambda x: np.sqrt((x**2).mean()); act=np.abs(v)>.02; v*=db(-19)/rms(v[act]); vs=np.stack([v,v],1); vs=vs+.10*rev(vs,ir(.9,4600,4))
-ek=np.clip(np.sqrt(np.convolve(v**2,np.ones(2400)/2400,'same'))[::48]/.05,0,1); q=np.zeros(len(ek)); s=0.
-for i,z in enumerate(ek): s+=(z-s)*(.035 if z>s else .0035); q[i]=s
-duck=np.interp(np.arange(N),np.arange(len(q))*48,q)[:,None]
+rms=lambda x: np.sqrt((x**2).mean()); act=np.abs(v)>.02; v*=db(-19)/rms(v[act]); vs=np.stack([v,v],1); vs=(vs+.045*rev(vs,ir(.7,4600,4)))*10**(1.5/20)
+iv=[]
+for l in TL['lines']:
+    for w in l['words']:
+        if iv and w['t']-iv[-1][1]<.75: iv[-1][1]=w['e']
+        else: iv.append([w['t'],w['e']])
+duck=np.zeros(N); tq=np.arange(N)/SR
+for a,b in iv: duck=np.maximum(duck,np.clip(np.minimum((tq-a+.22)/.18,(b+.50-tq)/.40),0,1))
+duck=(duck*duck*(3-2*duck))[:,None]; baja=lambda d: 10**(-d*duck/20)
 tt=np.arange(N)/SR; auto=lambda P: np.interp(tt,[p[0] for p in P],[db(p[1]) for p in P])[:,None]
 if CAN: # la cancion, montada sobre la historia: calla cuando todo calla, el ritmo entra con la carrera y el pueblo cae en su parte vacia
     s0,_=sf.read(CAN); G=48.42/100; can=np.zeros((N,2)); lej=np.zeros((N,2)); B1=75.56-c.corri; L=c.end-c.vuelve
@@ -124,16 +129,21 @@ if CAN: # la cancion, montada sobre la historia: calla cuando todo calla, el rit
     def freno(dst,a,x,d=.55): n=int(d*SR); q=np.linspace(0,1,n); i=x*SR+np.cumsum((1-q)**1.3); y=np.stack([np.interp(i,np.arange(len(s0)),s0[:,k]) for k in (0,1)],1); dst[int(a*SR):int(a*SR)+n]+=y*((1-q)**.6)[:,None]
     tramo(can,0,c.callo,L,.001,.004); freno(can,c.callo,L+c.callo); tramo(can,c.yent,c.llegue,c.yent+B1,.9,.03); tramo(lej,c.llegue,c.apaga,124.0,.03,.004); freno(lej,c.apaga,124.0+c.apaga-c.llegue,.8); tramo(can,c.vuelve,c.end,0,.5,.001)
     bajo_=filt(can,'low',650,1); q=np.interp(tt,[c.yent,c.yent+.01,c.era,c.tit,c.cuentan-.1,c.cuentan+.4,c.una-.4,c.una,c.agua-.05,c.agua,c.desde,c.llanto-.05,c.llanto,c.end],[1,.12,.35,1,1,.55,.55,.9,1,.25,.30,.75,1,1])[:,None]; can=can*q+bajo_*(1-q)*1.25
-    lej=filt(filt(lej,'low',1500,1),'high',120,1); lej=.65*lej+.8*rev(lej,ir(3.4,2200,21)); can=can+lej*.95; pres=can-filt(can,'low',900,1); can=can-.45*pres*duck
-    can*=auto([(0,-9.5),(c.anoche-.2,-10),(c.anoche,-11.5),(c.callo,-11.5),(c.yent,-12),(c.era,-10.5),(c.tit-.02,-10),(c.tit,-6),(c.cuentan-.2,-6.5),(c.cuentan+.2,-11.5),(c.una,-10.5),(c.agua,-9.5),(c.desde,-11),(c.llanto-.1,-8),(c.llanto,-9.5),(c.reac,-9),(c.corri-.05,-8),(c.corri,-3.5),(c.patas-.2,-3.5),(c.patas,-6),(c.eso+1.25,-6.5),(c.eso+1.5,-3.5),(c.llegue-.1,-3.5),(c.llegue,-9),(c.apaga,-9),(c.vuelve,-10.5),(c.end,-9.5)]); can*=db(4.2)*(1-.40*duck)*auto([(0,0),(c.llanto-.05,0),(c.llanto,2),(c.corri-.02,2),(c.corri,-.8),(c.llegue,-.8),(c.llegue+.1,.8),(c.end,0)])
-    mu=corte(norm(pe,-31.5))*(1-.4*duck)*auto([(0,-60),(c.callo,-60),(c.callo+.3,0),(c.yent,0),(c.era-.2,-2),(c.cuentan-.1,0),(c.cuentan,-60),(c.agua,-60),(c.llanto-.01,-60),(c.llanto,0),(c.corri-.05,0),(c.corri,-60),(c.apaga-.05,-60),(c.apaga,0),(c.end,0)])+corte(can)
-else: ga=np.interp(tt,[c.yent,c.yent+.3,c.era-.3,c.era,c.llanto-.05,c.llanto+.25,c.reac-.1,c.reac,c.corri,c.corri+.2,c.llegue-.2,c.llegue],[1,.78,.78,1,1,.60,.60,1,1,.62,.62,1])[:,None]; mu=corte(norm(pi,-29)+norm(cu,-27.5)+norm(pe,-28.5))*(1-.45*duck)*ga
-det=bus['det']+.22*rev(bus['det'],ir(1.5,6000,31)); fo=.35*bus['fondo']+1.0*rev(filt(bus['fondo'],'low',2600,1),ir(4.2,2600,32)); am=bus['amb']*db(-7.5); am*=np.where((tt>c.callo)&(tt<c.callo+.05),1,1)[:,None]
-am=corte(am)*(1-.22*duck); det=corte(np.tanh(det*db(-5)*1.4)/1.4)*(1-.25*duck); fo=corte(np.tanh(fo*db(-14.5)*1.4)/1.4)*(1-.2*duck)
-fx=corte(norm(fx,-28.5))*(1-.33*duck); tr=corte(bus['trueno']+.3*rev(bus['trueno'],ir(3.,2500,11,40))); tr*=db(-9.5)/np.abs(tr).max()*(1-.3*duck); su=corte(norm(su,-30)); gr=corte(np.tanh(ll/np.abs(ll).max()*3.2)*db(-6.5))*(1-.45*duck)+corte(np.tanh(le/np.abs(le).max()*2.4)*db(-11))*(1-.25*duck)
-n=int(DUR*SR); fin=np.ones(N); fin[n-int(.03*SR):n]=np.linspace(1,0,int(.03*SR))
+    lej=filt(filt(lej,'low',1500,1),'high',120,1); lej=.65*lej+.8*rev(lej,ir(3.4,2200,21)); can=can+lej*.95; pres=can-filt(can,'low',900,1); can=can-.60*pres*duck
+    can*=auto([(0,-9.5),(c.anoche-.2,-10),(c.anoche,-11.5),(c.callo,-11.5),(c.yent,-12),(c.era,-10.5),(c.tit-.02,-10),(c.tit,-6),(c.cuentan-.2,-6.5),(c.cuentan+.2,-11.5),(c.una,-10.5),(c.agua,-9.5),(c.desde,-11),(c.llanto-.1,-8),(c.llanto,-9.5),(c.reac,-9),(c.corri-.05,-8),(c.corri,-3.5),(c.corri+.12,-6.5),(c.patas-.9,-6.5),(c.patas-.2,-3.5),(c.patas,-7),(c.eso+1.25,-7.5),(c.eso+1.5,-3.5),(c.llegue-.1,-3.5),(c.llegue,-9),(c.apaga,-9),(c.vuelve,-10.5),(c.end,-9.5)]); can=filt(can,'low',7000,1); can*=db(3.2)*baja(7)*auto([(0,0),(c.llanto-.05,0),(c.llanto,2),(c.corri-.02,2),(c.corri,-.8),(c.llegue,-.8),(c.llegue+.1,.8),(c.end,0)])
+    mu=corte(norm(pe,-31.5))*baja(6)*auto([(0,-60),(c.callo,-60),(c.callo+.3,0),(c.yent,0),(c.era-.2,-2),(c.cuentan-.1,0),(c.cuentan,-60),(c.agua,-60),(c.llanto-.01,-60),(c.llanto,0),(c.corri-.05,0),(c.corri,-60),(c.apaga-.05,-60),(c.apaga,0),(c.end,0)])+corte(can)
+else: ga=np.interp(tt,[c.yent,c.yent+.3,c.era-.3,c.era,c.llanto-.05,c.llanto+.25,c.reac-.1,c.reac,c.corri,c.corri+.2,c.llegue-.2,c.llegue],[1,.78,.78,1,1,.60,.60,1,1,.62,.62,1])[:,None]; mu=corte(norm(pi,-28)+norm(cu,-28.5)+norm(pe,-29))*baja(7)*ga
+det=bus['det']+.22*rev(bus['det'],ir(1.5,6000,31)); fo=.35*bus['fondo']+1.0*rev(filt(bus['fondo'],'low',2600,1),ir(4.2,2600,32)); am=filt(bus['amb'],'low',5200,1)*db(-12); am*=np.where((tt>c.callo)&(tt<c.callo+.05),1,1)[:,None]
+am=corte(am)*baja(9); det=corte(np.tanh(det*db(-6.5)*1.4)/1.4)*baja(9.5); fo=corte(np.tanh(fo*db(-14.5)*1.4)/1.4)*baja(6)
+fx=corte(norm(fx,-30))*baja(7); tr=corte(bus['trueno']+.3*rev(bus['trueno'],ir(3.,2500,11,40))); tr*=db(-9.5)/np.abs(tr).max()*baja(8); su=corte(norm(su,-30))*baja(5); gr=corte(np.tanh(ll/np.abs(ll).max()*3.2)*db(-6.5))*baja(9)+corte(np.tanh(le/np.abs(le).max()*2.4)*db(-11))*baja(6)
+n=int(DUR*SR); resto_k=1-.32*np.clip(np.minimum((tt-c.era+.1)/.2,(c.tit-.03-tt)/.05),0,1)[:,None]*(tt<c.ella+.6)[:,None]*duck; fin=np.ones(N); fin[n-int(.03*SR):n]=np.linspace(1,0,int(.03*SR))
 if CAN: fin[:]=1
-resto=mu+fx+su+gr+tr+am+det+fo; mix=(vs+resto)*fin[:,None]; print('pico previo',round(np.abs(mix).max(),2)); pm=max(1,np.abs(mix).max()/.95)
+resto=(mu+fx+su+gr+tr+am+det+fo)*resto_k; mix=(vs+resto)*fin[:,None]; print('pico previo',round(np.abs(mix).max(),2)); pm=max(1,np.abs(mix).max()/.95)
 for nme,x in (('mezcla_previa',mix),('musica_sola',resto*fin[:,None])): sf.write(f'{O}/{nme}.wav',(x[:n]/max(1,np.abs(x).max()/.95)).astype(np.float32),SR)
 seg=lambda x,a,b: round(20*np.log10(np.sqrt((x[int(a*SR):int(b*SR)]**2).mean())+1e-9),1); K=['sali','y','calla','ranas','yent','era','tit','cuentan','una','desde','llanto','reac','corri','llegue','pero','apaga','esta','grito','negro','vuelve','end']; pr=0
 for q0 in K: b=C[q0]; print(f'{q0:8s}{pr:5.1f}-{b:4.1f} '+' '.join(f'{m} {seg(x,pr,b):6}' for m,x in (('voz',vs),('mus',mu),('amb',am),('det',det),('lej',fo),('fx',fx),('gr',gr),('su',su)))); pr=b
+
+hab=lambda x: filt(x.mean(1),'band',[300,4000]); HV,HR=hab(vs),hab(resto); w=[]
+for l in TL['lines']:
+    a,b=int(l['words'][0]['t']*SR),int(l['words'][-1]['e']*SR); m=np.abs(HV[a:b])>.012; d=10*np.log10((HV[a:b][m]**2).mean()/((HR[a:b][m]**2).mean()+1e-12)); w.append(d); print(f"  voz sobre fondo {d:5.1f} dB  {' '.join(x['w'] for x in l['words'])[:46]}")
+print('minimo',round(min(w),1))

@@ -21,6 +21,7 @@ def viento(t0,t1,g,f0=380,silba=.4,a=.4,b=.4):
     for i in range(0,n,m): s=max(0,i-m//2); w=min(n,i+m+m//2)-s; q=h[i]; o[s:s+w]+=filt(rn((w,2)),'band',[q*.90,q*1.11],1)*np.hanning(w)[:,None]
     A(t0,(rmsn(x)+silba*rmsn(o)*(e**1.5)[:,None]*1.6)*orilla(n,a,b)[:,None],g)
 def hojas(t0,t1,g): # ramas y hojas secas, a rafagas
+    g*=.30
     n=int((t1-t0)*SR); x=filt(rn((n,2)),'band',[1800,7500],1)*(lento(n,1.1,0)**2.2)[:,None]*(.5+.5*lento(n,28,0))[:,None]; A(t0,rmsn(x)*orilla(n)[:,None],g)
 def noche(t0,t1,g,ranas=1): # grillos cerca y lejos, ranas en coro
     n=int((t1-t0)*SR); t=np.arange(n)/SR; o=np.zeros((n,2))
@@ -56,7 +57,7 @@ def susurro(d,seed): # voces sin garganta: solo aire con forma de palabras
     while i<n-3000:
         L=int(r.uniform(.09,.24)*SR); L=min(L,n-i); s=r.normal(size=L); q=V[r.integers(5)]; y=sum(filt(s,'band',[w*.88,w*1.12],1)*v for w,v in zip(q,(1,.8,.5)))+(.5*filt(s,'high',4800) if r.random()<.45 else 0); o[i:i+L]+=y*np.sin(np.pi*np.arange(L)/L)**.8*r.uniform(.6,1); i+=int(L*r.uniform(.8,1.25))
     return o*np.sin(np.pi*np.arange(n)/n)**.5
-def coro(t,d,g): [X(t+q,susurro(d-q,s),g*.62,p) for q,s,p in ((0,3,-.95),(.11,8,.95),(.23,21,-.5),(.3,34,.5))]
+def coro(t,d,g): [X(t+q,susurro(d-q,s),g*.42,p) for q,s,p in ((0,3,-.95),(.11,8,.95),(.23,21,-.5),(.3,34,.5))]
 def aliento(d=.5,entra=0,w=900): n=int(d*SR); t=np.arange(n)/SR; e=np.sin(np.pi*(t/d)**(1.5 if entra else .6))**1.4; return filt(rn(n),'band',[w*(.8 if entra else .55),w*(2.8 if entra else 2.)],1)*e
 def jadeo(t0,t1,hz,g,p=0): 
     k=0; d=.5/hz
@@ -79,9 +80,9 @@ def montar(toma):
     # 4 · recuerdo
     rio(c.cuentan,c.desde,.75); hojas(c.cuentan,c.una,.28); [Z(c.cuentan+.3+q,campana(m,.5,.8),.30,p) for q,m,p in ((0,98,.6),(.12,101,.6),(.24,98,.6),(1.6,100,-.7),(1.74,103,-.7),(1.88,100,-.7))]; [X(c.hombre+.15+i*.85,chapoteo(.5),.20,.4) for i in range(3)]; X(c.hombre+.5,crujido(.7,15,30,350),.4,.3); viento(c.una,c.agua,1.2,300,.8); subgrave(c.una,c.agua,1.2,36,.8,.05); [X(c.una+.25+i*.75,crujido(.6,14+3*i,30+4*i,330),.65,(-1)**i*.5) for i in range(5)]; X(c.agua-.8,reves(lar,.8),.6); X(c.agua,chapoteo(1.1),1.1); subgrave(c.agua,c.desde,1.0,31); [X(c.llevo+q,gota(w),.7,p) for q,w,p in ((.3,600,-.4),(.55,900,-.3),(.82,560,.4),(1.05,850,.5),(1.4,700,0))]
     # 5 · se levanta y grita
-    rio(c.desde,c.reac,1.0); viento(c.desde,c.reac,1.4,240,1.1); coro(c.desde+.6,1.5,.7); [X(c.desde+.3+i*.42,aliento(.34,i%2,700),.38,-.2) for i in range(3)]; [X(c.busca+i*.36,tela(.7,8+2*i),.6) for i in range(4)]; X(c.llanto-1.05,reves(lla,1.05),1.0); X(c.llanto,chapoteo(1.3),1.6); [X(c.llanto+.25+i*.27,chapoteo(.5),.55,(-1)**i*.8) for i in range(9)]; subgrave(c.llanto,c.reac,1.7,30,.02); hojas(c.llanto,c.reac,1.0); [X(c.llanto+.3+i*.55,tela(.9,12),.9) for i in range(6)]; [Z(c.llanto+1.3+i*.55,ladrido(300+20*i),.45,.8) for i in range(4)]
+    rio(c.desde,c.reac,1.0); viento(c.desde,c.reac,.8,240,1.1); coro(c.desde+.6,1.5,.7); [X(c.desde+.3+i*.42,aliento(.34,i%2,700),.38,-.2) for i in range(3)]; [X(c.busca+i*.36,tela(.7,8+2*i),.6) for i in range(4)]; X(c.llanto-1.05,reves(lla,1.05),1.0); X(c.llanto,chapoteo(1.3),1.6); [X(c.llanto+.25+i*.27,chapoteo(.5),.55,(-1)**i*.8) for i in range(9)]; subgrave(c.llanto,c.reac,1.7,30,.02); hojas(c.llanto,c.reac,1.0); [X(c.llanto+.3+i*.55,tela(.9,12),.9) for i in range(6)]; [Z(c.llanto+1.3+i*.55,ladrido(300+20*i),.45,.8) for i in range(4)]
     # 6 · carrera
-    X(c.reac,aliento(.45,1,1300),.9); jadeo(c.reac+.5,c.llegue,2.6,.42,.1); viento(c.reac,c.llegue,1.5,560,1.); hojas(c.corri,c.llegue,1.2); [X(c.corri+.2+i*.385,tela(.28,16),.5,-.1) for i in range(int((c.llegue-c.corri)/.385))]; [paso_aire(c.corri+q,.42,.75,350,3200,k) for q,k in ((.35,1),(1.15,0),(2.0,1),(2.75,0),(3.6,1),(4.4,0),(5.1,1))]; [metal(c.corri+i*.385,.30,.6,1550+70*(i%4)) for i in range(int((c.llegue-c.corri)/.385))]; [X(c.corri+q,crujido(.5,30,60,480),.6,p) for q,p in ((.9,-.8),(2.5,.8),(4.1,-.6))]; subgrave(c.eso,c.llegue,1.3,34); X(c.llegue-.7,reves(lla,.7),.6)
+    X(c.reac,aliento(.45,1,1300),.9); jadeo(c.reac+.5,c.llegue,2.6,.42,.1); viento(c.reac,c.llegue,.6,560,1.); hojas(c.corri,c.llegue,1.2); [paso_aire(c.corri+q,.42,.75,350,3200,k) for q,k in ((.35,1),(5.0,0))]; [metal(c.corri+i*.385,.30,.6,1550+70*(i%4)) for i in range(int((c.llegue-c.corri)/.385))]; [X(c.corri+q,crujido(.5,30,60,480),.6,p) for q,p in ((.9,-.8),(2.5,.8),(4.1,-.6))]; subgrave(c.eso,c.llegue,1.3,34); X(c.llegue-.7,reves(lla,.7),.6)
     # 7 · pueblo: lo que suena esta lejos o no deberia sonar
     viento(c.llegue,c.apaga,1.0,520,1.2); subgrave(c.pero,c.apaga,1.0,38,1.5,.02); lumbre(c.llegue,c.apaga,.12); ladridos(c.llegue+.8,.55,-.8); [Z(c.llegue+.35+i*1.95,campana(45,4.5,1.5)+.0,.55,.1) for i in range(3)]; [X(q,crujido(.7,18,40,620),.45,p) for q,p in ((c.oi+.2,.8),(c.pense-.3,-.8),(c.cerca-.3,.7),(c.y2-.1,-.7))]; [X(c.llegue+.5+i*.9,gota(1000-60*i),.45,(-1)**i*.6) for i in range(12) if c.llegue+.5+i*.9<c.apaga]; jadeo(c.oi-.5,c.pense-.2,1.7,.25); X(c.salve+.75,aliento(.7,0,800),.45); Z(c.pero+.3,aullido(2.6,300),.40,.8); coro(c.estal+.2,1.2,.35)
     for i in range(9): q=c.estal+(c.apaga-c.estal)*i/8; X(q,np.sign(np.sin(pi2*100*np.arange(3400)/SR))*np.exp(-np.arange(3400)/SR/.02)*.25,.35,(-1)**i*.7)   # cada ventana: zumbido y se va
