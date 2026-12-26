@@ -1,0 +1,1 @@
+const { chromium } = require('playwright'), path = require('path'); (async () => { const b = await chromium.launch(), p = await b.newPage(); await p.goto('file://' + path.join(__dirname, 'guia.html'), { waitUntil: 'networkidle' }); await p.pdf({ path: process.argv[2], preferCSSPageSize: true, printBackground: true }); await b.close(); })();
