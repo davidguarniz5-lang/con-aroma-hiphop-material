@@ -20,6 +20,7 @@
 
 - Activa la etiqueta de TikTok **«Contenido generado por IA»**: la voz es sintética.
 - Deja el sonido original. El video está hecho para escucharse con audífonos.
+- Esta versión usa solo música y efectos propios. La versión con una canción comercial no se guarda aquí porque el proyecto es público y la canción tiene derechos de autor.
 - El final enlaza con el comienzo: ella vuelve a aparecer detrás de PIPE.
 
 ## Guion
