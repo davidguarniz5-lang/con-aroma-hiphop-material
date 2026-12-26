@@ -31,7 +31,7 @@ for (k,txt,gap),take in zip(GUION,T):
         z=x[int(s*sr):int(e*sr)].copy(); r=np.linspace(0,1,f); z[:f]*=r; z[-f:]*=r[::-1]; mp.append((s,e,pos)); y.append(z); pos+=len(z)/sr
     y=np.concatenate(y); M0=lambda u: next((p+u-s for s,e,p in mp if s-1e-3<=u<=e+1e-3), min(((abs(u-s),p) if u<s else (abs(u-e),p+e-s)) for s,e,p in mp)[1])
     M=lambda u: M0(u)/TEMPO
-    y=ff(y,sr,f'rubberband=tempo={TEMPO}:pitch={2**(SEMI/12):.5f}:formant=shifted:pitchq=quality'); t+=gap
+    y=ff(y,sr,f'rubberband=tempo={TEMPO}:pitch={2**(SEMI/12):.5f}:formant={os.environ.get("FORMANTE","shifted")}:pitchq=quality'); t+=gap
     pos/=TEMPO; print(k,take,'dur',round(pos,2),'conf',round(float(np.mean([w['p'] for w in W])),2),'min',min((w['p'],w['w']) for w in W))
     wd=[dict(w=LIMPIA(w['w']),t=round(t+M(w['t']),3),e=round(t+M(w['e']),3),**({'br':1} if i in br else {})) for i,w in enumerate(W)]; cs=[dict(c=c['c'],t=round(t+M(c['t']),3),e=round(t+M(c['e']),3)) for c in ch]
     L.append(dict(k=k,t=round(t,3),e=round(t+pos,3),words=wd,chars=cs)); out.append((t,y)); t+=pos
