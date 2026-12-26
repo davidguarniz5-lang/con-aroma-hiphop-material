@@ -2,14 +2,14 @@
 
 | Carpeta | Qué hay |
 |---|---|
-| `01_VIDEO` | Los videos listos para publicar y sus subtítulos: video 1 (campaña), video 2 (La Llorona), video 3 (los cárteles) y video 4 (7 días) |
+| `01_VIDEO` | Los videos listos para publicar y sus subtítulos: video 1 (campaña), video 2 (La Llorona), video 3 (los cárteles) y video 4 (7 días). El video 5 (Plantas contra Zombis) se entrega por el chat porque usa imágenes y música del juego |
 | `02_PERSONAJE` | Diseño maestro, poses, expresiones y vestuario |
 | `03_BIBLIA_VISUAL` | Paleta y tipografía |
 | `04_GUION_Y_STORYBOARD` | Guion y storyboard |
 | `05_VOZ` | Voz de referencia y grabaciones |
 | `06_MUSICA_Y_EFECTOS` | Música original y mezcla |
 | `07_GRAFICOS` | Logo, foto de perfil, portada, plantillas y `AVANCE_DE_PIPE.html` |
-| `08_PUBLICACION` | `GUIA_PIPE.pdf`: personaje, voz, serie, textos para publicar y cuentas claras. `VIDEO_2_LA_LLORONA.md`: descripción, comentario y guion del video 2. `VIDEO_3_LOS_CARTELES.md`: lo mismo para el video 3, con todas las fuentes. `VIDEO_4_7_DIAS.md`: guion con tiempos exactos y un prompt visual por escena |
+| `08_PUBLICACION` | `GUIA_PIPE.pdf`: personaje, voz, serie, textos para publicar y cuentas claras. `VIDEO_2_LA_LLORONA.md`: descripción, comentario y guion del video 2. `VIDEO_3_LOS_CARTELES.md`: lo mismo para el video 3, con todas las fuentes. `VIDEO_4_7_DIAS.md`: guion con tiempos exactos y un prompt visual por escena. `VIDEO_5_PLANTAS_VS_ZOMBIS.md`: descripción, comentario, guion con tiempos, canciones por escena y fuentes |
 | `09_CODIGO` | Programas que hacen la película, el audio y las piezas |
 | `10_PRODUCCION` | Capas del personaje, fondos y tiempos |
 
@@ -27,6 +27,8 @@ python 09_CODIGO/audio/partitura_siete.py 10_PRODUCCION/video_4/datos <salida>  
 OPT='{"prueba":"B"}' PELICULA=pruebas PIPE_DATOS=<datos> node 09_CODIGO/pelicula/render.cjs video salida.mp4   # pruebas visuales del video 5: B patio de noche, C jardín de día (A usa tomas del juego que no están en este repositorio)
 PELICULA=secuencia PIPE_DATOS=<datos> node 09_CODIGO/pelicula/render.cjs video salida.mp4   # video 5, secuencia de prueba: juego real + patio nocturno (las tomas del juego y la voz van aparte; `OPT='{"solo":"juego"}'` abre sin el 3D)
 python 09_CODIGO/audio/partitura_secuencia.py <datos> <salida> [sin]   # su música original y efectos; con «sin», solo voz y efectos
+PELICULA=pvz PIPE_DATOS=<datos> node 09_CODIGO/pelicula/render.cjs video salida.mp4   # video 5 completo (las imágenes del juego van aparte; `OPT='{"portada":1,"solo":"juego"}'` con el modo stills hace la portada; el modo cuadros dibuja solo los tramos que pidas)
+MUSICA=<canciones> python 09_CODIGO/audio/partitura_pvz.py <datos> <salida> [sin]   # audio del video 5: las cuatro canciones por escena y los efectos; con «sin», solo voz y efectos
 python 09_CODIGO/voz/hablar.py "Texto" salida.wav          # voz de PIPE
 node 09_CODIGO/kit/kit.cjs .                               # láminas y plantillas
 node 09_CODIGO/kit/herramienta.cjs 07_GRAFICOS/AVANCE_DE_PIPE.html
