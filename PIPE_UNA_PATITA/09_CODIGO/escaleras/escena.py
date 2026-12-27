@@ -11,7 +11,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; T0 = ti
 col = bpy.data.collections.new('mundo'); s.collection.children.link(col); Z.COL = col; H = P.crea(); col2 = bpy.data.collections.new('gente'); s.collection.children.link(col2); Z.COL = col2
 # tiempos: de la voz si ya existe; si no, los del video de referencia
 TL = {'A': 0, 'B': .77, 'C': 2.52, 'D': 3.95, 'E': 5.45, 'F': 6.80, 'G': 8.15, 'fin': 10.6, 'menos': 7.55, 'mas': 8.95, 'brilla': 5.95, 'tres': 3.0, 'doscientos': 4.7}
-if os.path.exists(D + 'tiempos.json'): TL.update(json.load(open(D + 'tiempos.json')))
+TJ = D + os.environ.get('TIEMPOS', 'tiempos.json')
+if os.path.exists(TJ): TL.update(json.load(open(TJ)))
+PB = TL.get('paso', (TL['C'] - TL['B']) / 4.1); TB = TL['resta'] - .62 * PB if 'resta' in TL else TL['B']          # ritmo de los pasos del señor
 cl = lambda x, a=0, b=1: max(a, min(b, x)); ss = lambda a, b, x: (lambda k: k * k * (3 - 2 * k))(cl((x - a) / (b - a))); lerp = lambda a, b, k: a + (b - a) * k
 def eo(k): k = cl(k); return 1 - (1 - k) ** 3
 def golpe(t, t0, f=9, d=5): return 0 if t < t0 else math.exp(-d * (t - t0)) * S(f * (t - t0))
@@ -65,10 +67,10 @@ def toma(k, t):
         av.pose((-2.35, -4.6, 0), PI, (0, 0, resp(t)), br=((.05, .20, 0), (.18, .42, 0)), an=(.15, .12), cab=(-.34 - .05 * S(t * 2), 0, .10), tor=(-.03, 0, 0)); ab.pose((.95, -4.4, 0), PI, (0, 0, resp(t, 1)), br=((1.5, .35, 0), (.18, .30, 0)), an=(1.0, .1), cab=(-.30, 0, -.14 + .1 * S(t * 2)))
         z = eo(u / 1.2); camara((-.5, lerp(-27.5, -25.8, z), lerp(3.2, 3.6, z)), (-.9, 0, lerp(8.4, 9.6, z)), 60, t=t)
     if k == 'B':
-        n0 = 4; per = (TL['C'] - TL['B']) / 4.1; ev = [(TL['B'] - .28 * per + j * per, TL['B'] + .62 * per + j * per, j % 2, n0 + 1 + j) for j in range(-3, 6)]; q = Pasos((n0 - 3, n0 - 4), ev, .26); f = PI * (t - TL['B'] + .28 * per) / per
+        n0 = 4; per = PB; ev = [(TB - .28 * per + j * per, TB + .62 * per + j * per, j % 2, n0 + 1 + j) for j in range(-3, 6)]; q = Pasos((n0 - 3, n0 - 4), ev, .26); f = PI * (t - TB + .28 * per) / per
         y, z = q.pon(em, t, .35, True, sua=per * .62, ade=.06, br=((-.95 * S(f), .24, 0), (.95 * S(f), .24, 0)), an=(.85, .85), tor=(-.20, .06 * S(f), .16 * S(f)), cab=(.10 + .07 * S(2 * f), .07 * S(f), -.14 * S(f)), lat=.03 * S(f)); v = 'n47'
         for j in range(4):
-            tt = TL['B'] + .62 * per + (j - 0) * per
+            tt = TB + .62 * per + (j - 0) * per
             if j < 3 and t >= tt: v = ('r' if t < tt + .24 else 'n') + str(46 - j)
         muestra(ed, v); a = P.paso(n0).lerp(P.paso(n0 + 4), cl(u / 1.75)); camara((-1.1, a.y + 8.2, a.z + 8.6), (.05, a.y - .3, a.z + 2.75), lerp(46, 42, eo(u / 1.7)), rol=.05, ap=2.8, f=(.35, a.y, a.z + 4), t=t, mano=.035)
     if k == 'C':
@@ -88,7 +90,7 @@ def toma(k, t):
     if k == 'G':
         m = TL['mas']; q = Pasos((10, 10), [(m - .60, m - .20, 0, 9), (m - .28, m + .04, 1, 9)], .22); r = ss(m, m + .22, t); g = golpe(t, m, 10, 3.4); al = max(0, S(PI * cl((t - m - .02) / .34))) * .34
         y, z = q.pon(av, t, -.50, False, sua=.17, br=((-.4 * S(PI * cl((t - m + .6) / .6)) + .25 * r, .26 + 2.05 * r + .16 * S(t * 11) * r, 0), (.4 * S(PI * cl((t - m + .6) / .6)) + .25 * r, .26 + 2.05 * r - .16 * S(t * 11) * r, 0)), an=(.25 + .35 * r, .25 + .35 * r), cab=(.10 - .22 * r, .12 * S(t * 7) * r, 0), tor=(-.04 + .05 * r, .05 * S(t * 7) * r, 0), agacha=-al * 0 + .08 * abs(g)); av.raiz.location[2] += al
-        muestra(sd, 'n11' if t < m else 'v12'); pulso(sav, .30 * max(0, golpe(t, m, 11, 4))); EMI['v12'] = .6 + 1.6 * math.exp(-3 * max(0, t - m))
+        cl_ = TL.get('clinc', 1e9); muestra(sd, 'n11' if t < m else 'v12' if t < cl_ else 'n12'); pulso(sav, .30 * max(0, golpe(t, m, 11, 4)) + .22 * max(0, golpe(t, cl_, 11, 5))); EMI['n12'] = 1.6 + 4.5 * math.exp(-6 * max(0, t - cl_)); EMI['v12'] = .6 + 1.6 * math.exp(-3 * max(0, t - m))
         # Pipe se asoma detrás del muro, mira... y se agacha
         i = 25; b = P.paso(i); su = ss(m - .75, m - .35, t) - ss(m + 1.05, m + 1.30, t); su += .10 * golpe(t, m - .4, 12, 5); PIPE.location = (5.78, b.y, b.z + lerp(-2.6, -.35, su)); PIPE.rotation_euler = (0, .10 * su, -.42); pic.rotation_euler = (.12, .16 * S(PI * cl((t - m + .1) / .9)), -.10 + .45 * (ss(m - .25, m + .05, t) - ss(m + .6, m + .85, t))); PIPE.scale = (1.15,) * 3
         a = P.paso(9); z_ = eo(u / 2.2); camara((lerp(.2, .35, z_), a.y - lerp(14.0, 12.9, z_), a.z + 2.9), (.10, a.y + 3, a.z + lerp(5.0, 5.1, z_)), 53, ap=4.0, f=(-.9, a.y - .5, a.z + 4), t=t)
