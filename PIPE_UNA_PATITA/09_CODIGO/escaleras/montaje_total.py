@@ -12,8 +12,9 @@ def dat(n):
 def fnt(z, _c={}):
     if z not in _c: _c[z] = ImageFont.truetype(F, z); _c[z].set_variation_by_axes([900])
     return _c[z]
-def texto(t, z, col, bo=9, k=1.0, a=1.0):
-    f = fnt(z); b = f.getbbox(t, stroke_width=bo); im = Image.new('RGBA', (int(b[2] - b[0] + 40), int(b[3] - b[1] + 48))); d = ImageDraw.Draw(im); p = (20 - b[0], 16 - b[1]); s = Image.new('RGBA', im.size); ImageDraw.Draw(s).text((p[0], p[1] + 9), t, font=f, fill=(0, 0, 0, 150), stroke_width=bo, stroke_fill=(0, 0, 0, 150)); im = Image.alpha_composite(s.filter(ImageFilter.GaussianBlur(5)), im); ImageDraw.Draw(im).text(p, t, font=f, fill=col + (255,), stroke_width=bo, stroke_fill=(8, 8, 10, 255))
+def texto(t, z, col, bo=9, k=1.0, a=1.0, fijo=False):
+    """fijo: todas las palabras comparten la misma línea de base"""
+    f = fnt(z); b = f.getbbox(t, stroke_width=bo); q = f.getbbox('Álpg', stroke_width=bo); b = (b[0], q[1], b[2], q[3]) if fijo else b; im = Image.new('RGBA', (int(b[2] - b[0] + 40), int(b[3] - b[1] + 48))); d = ImageDraw.Draw(im); p = (20 - b[0], 16 - b[1]); s = Image.new('RGBA', im.size); ImageDraw.Draw(s).text((p[0], p[1] + 9), t, font=f, fill=(0, 0, 0, 150), stroke_width=bo, stroke_fill=(0, 0, 0, 150)); im = Image.alpha_composite(s.filter(ImageFilter.GaussianBlur(5)), im); ImageDraw.Draw(im).text(p, t, font=f, fill=col + (255,), stroke_width=bo, stroke_fill=(8, 8, 10, 255))
     if abs(k - 1) > .004: im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.BICUBIC)
     if a < 1: im.putalpha(im.getchannel('A').point(lambda v: int(v * a)))
     return im
@@ -87,7 +88,7 @@ def cuadro(n):
     if k == 2: x, y = pr['ab']['c'][:2]; halo(L, (x - .223, y + .132, x - .013, y + .194), .42 + .22 * np.cos((t - T['C']) * 9), (255, 122, 18))
     if k == 4: v = min(1, max(0, (t - T['brilla'] + .08) / .5)); x, y, z = pr['av']['c']; halo(L, (x - 1.7 / z, y + 2.57 / z, x + 1.7 / z, y + 3.49 / z), v * v * (3 - 2 * v) * (.92 + .10 * np.sin(t * 20)), (255, 122, 18))
     if k == 6 and t >= T.get('clinc', 1e9): x, y = pr['av']['c'][:2]; halo(L, (x - .106, y + .147, x + .078, y + .197), 1.15 * np.exp(-3.2 * (t - T['clinc'])), (255, 190, 40))
-    if n > 292:
+    if n >= 292:
         for q, p in pr.items():
             s = p.get('s')
             if not s or s[2] - s[0] < .05: continue
@@ -108,15 +109,15 @@ def cuadro(n):
     TOPE = {}
     for f, q, s in sorted(EV, reverse=True):      # del más nuevo al más viejo: los viejos quedan arriba sin encimarse
         if q not in pr: continue
-        u = max(0, (n - f) / FPS) / (.85 if len(s) < 4 else 1.1); p = pr[q]; X_, Y_ = p['c'][:2]; sw = abs(p['s'][2] - p['s'][0]) * W if 's' in p else 185; e = min(1.15, max(.50, sw / 185)) if n > 292 else 1; g = len(s) > 2
+        u = max(0, (n - f) / FPS) / (.85 if len(s) < 4 else 1.1); p = pr[q]; X_, Y_ = p['c'][:2]; sw = abs(p['s'][2] - p['s'][0]) * W if 's' in p else 185; e = min(1.15, max(.50, sw / 185)) if n >= 292 else 1; g = len(s) > 2
         if u >= 1: continue
-        z = 1 + .45 * np.exp(-9 * u) * np.cos(16 * u) if u > 0 else .4; col = VERDE if s[0] in '+$' else ROJO; an = (190 if q == 'em' else 235) * e; tam = TAM.get(s, 128) * (e if not g else min(1, e * 1.15)); tx = texto(s, int(tam / 4) * 4, col, 11, z, min(1, (1 - u) * 3.2)); lx = X_ * W + (an if s[0] in '+±$' else -an) * (.62 if g else 1); lx = min(W - tx.width / 2 - 6, max(tx.width / 2 + 6, lx)); ly = max(170, Y_ * H - 10 - 170 * e * (1 - (1 - u) ** 2) + (0 if not g else -30)); ly = min(ly, TOPE.get(q, 1e9) - 104 * e) if n > 292 else ly; TOPE[q] = ly; pon(im, tx, lx, ly)
+        z = 1 + .45 * np.exp(-9 * u) * np.cos(16 * u) if u > 0 else .4; col = VERDE if s[0] in '+$' else ROJO; an = (190 if q == 'em' else 235) * e; tam = TAM.get(s, 128) * (e if not g else min(1, e * 1.15)); tx = texto(s, int(tam / 4) * 4, col, 11, z, min(1, (1 - u) * 3.2)); lx = X_ * W + (an if s[0] in '+±$' else -an) * (.62 if g else 1); lx = min(W - tx.width / 2 - 6, max(tx.width / 2 + 6, lx)); ly = max(170, Y_ * H - 10 - 170 * e * (1 - (1 - u) ** 2) + (0 if not g else -30)); ly = min(ly, TOPE.get(q, 1e9) - 104 * e) if n >= 292 else ly; TOPE[q] = ly; pon(im, tx, lx, ly)
     for f, g, s in TIT:
         if f - 3 <= n < g + 7: pon(im, entra(cinta(s, (15, 14, 17), (255, 112, 30), z=104 if len(s) < 12 else 76), n - f + 3, g + 7 - n), W / 2, H * .152)
     if n >= 4396: pon(im, entra(cinta('FALTAN $900', (214, 22, 32), (255, 86, 78), z=96, bo=5), n - 4396, 99), W / 2, H * .140)
     c = [w for w in SU if w['i'] <= n]
     if c and n < c[-1]['f'] + 8:
-        w = c[-1]; u = (n - w['i']) / FPS; pon(im, texto(w['w'], 84, ROJO if w['r'] else BLA, 9, 1 + .22 * np.exp(-u * 26)), W / 2, H * (.74 if k == 4 else .70 if n < 293 else tapa(k)))
+        w = c[-1]; u = (n - w['i']) / FPS; pon(im, texto(w['w'], 84, ROJO if w['r'] else BLA, 9, 1 + .22 * np.exp(-u * 26), fijo=True), W / 2, H * (.74 if k == 4 else .70 if n < 292 else tapa(k)))
     return im
 if ',' in A_ or B_ == 'x':
     for n in map(int, A_.split(',')): cuadro(n).save(f'{OUT}_{n:05d}.jpg', quality=90)

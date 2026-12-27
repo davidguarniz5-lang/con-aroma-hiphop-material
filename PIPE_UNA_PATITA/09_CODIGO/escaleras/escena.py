@@ -95,7 +95,7 @@ def toma(k, t):
         i = 25; b = P.paso(i); su = ss(m - .75, m - .35, t) - ss(m + 1.05, m + 1.30, t); su += .10 * golpe(t, m - .4, 12, 5); PIPE.location = (5.78, b.y, b.z + lerp(-2.6, -.35, su)); PIPE.rotation_euler = (0, .10 * su, -.42); pic.rotation_euler = (.12, .16 * S(PI * cl((t - m + .1) / .9)), -.10 + .45 * (ss(m - .25, m + .05, t) - ss(m + .6, m + .85, t))); PIPE.scale = (1.15,) * 3
         a = P.paso(9); z_ = eo(u / 2.2); camara((lerp(.2, .35, z_), a.y - lerp(14.0, 12.9, z_), a.z + 2.9), (.10, a.y + 3, a.z + lerp(5.0, 5.1, z_)), 53, ap=4.0, f=(-.9, a.y - .5, a.z + 4), t=t)
 ORD = 'ABCDEFG'
-def cual(t): return [k for k in ORD if t >= TL[k] - 1e-6][-1]
+def cual(t): return [k for k in ORD if t >= TL[k] - 1e-3][-1]
 MOV = [x for x in list(col2.objects) if x.type in ('EMPTY',)] + [oc] + [x for a, al in H['aves'] for x in [a] + al]
 for x in MOV: x.rotation_mode = 'XYZ'
 def limpia(): [x.animation_data_clear() for x in list(col2.objects) + MOV if x.animation_data]
