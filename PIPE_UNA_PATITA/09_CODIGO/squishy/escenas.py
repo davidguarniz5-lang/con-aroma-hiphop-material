@@ -3,7 +3,7 @@ python escenas.py datos/ salida/ ancho muestras  t=1.2,3.4 | f=0-1350/1 [par/tot
 import sys, os, json, math, time; AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ)
 import bpy; from mathutils import Vector, Matrix; import numpy as np
 import piezas as Z, mundo as W; from piezas import *; from mundo import *
-D, O, AN, SP, QUE = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; PAR = [int(v) for v in (sys.argv[6] if len(sys.argv) > 6 else '0/1').split('/')]; W.TX = D + '../tx/'; E = json.load(open(D + 'momentos.json')); FPS = 30; JU = D + '../juego/'; PI_ = D + '../pipe/'; os.makedirs(O, exist_ok=True)
+D, O, AN, SP, QUE = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; PAR = [int(v) for v in (sys.argv[6] if len(sys.argv) > 6 else '0/1').split('/')]; W.TX = D + '../tx/'; E = json.load(open(D + 'momentos.json')); FPS = 30; JU = D + '../juego2/'; PI_ = D + '../pipe/'; os.makedirs(O, exist_ok=True)
 cl = lambda x, a=0, b=1: max(a, min(b, x)); ss = lambda a, b, x: (lambda k: k * k * (3 - 2 * k))(cl((x - a) / (b - a))); lerp = lambda a, b, k: a + (b - a) * k; eo = lambda k: 1 - (1 - cl(k)) ** 3
 def brinca(t, t0, d=.42, p=.16):   # aparece con rebote
     u = (t - t0) / d; return .001 if u <= 0 else (1 + p) * eo(u / .6) if u < .6 else 1 + p * math.cos((u - .6) * 9) * math.exp(-(u - .6) * 5)
@@ -43,7 +43,7 @@ c = corona('cor_p', PO, .52, .44, (0, 0, R_ + .17)); jm, N, L = nodos('juego'); 
 V = [(0, 0, 0)] + [(x * .955, 0, z * .955) for x, z in se]; U = [(.5 + v[0] / (2 * R_ * .955), .5 + v[2] / (2 * R_ * .955)) for v in V]; n_ = len(se); PAN = obj('pantalla', malla('pantalla', V, [(0, 1 + (i + 1) % n_, 1 + i) for i in range(n_)], True, U), PO, jm, (0, .02, 0)); REM = nodo('rem', PO, (0, -.02, 0)); 
 rm, N, L = nodos('remolino'); N.remove(N['Principled BSDF']); hc = N.new('ShaderNodeTexCoord'); wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'RINGS'; wv.rings_direction = 'Y'; wv.inputs['Scale'].default_value = .9; wv.inputs['Distortion'].default_value = 9; wv.inputs['Detail'].default_value = 3; wv.inputs['Detail Scale'].default_value = .8; L.new(hc.outputs['Object'], wv.inputs[0]); cr2 = N.new('ShaderNodeValToRGB'); cr2.color_ramp.elements[0].color = lin('#0a7bd8'); cr2.color_ramp.elements[1].color = lin('#d8fff0'); cr2.color_ramp.elements.new(.5).color = lin('#1fe0a0'); L.new(wv.outputs[1], cr2.inputs[0]); e3 = N.new('ShaderNodeEmission'); e3.inputs[1].default_value = 1.8; L.new(cr2.outputs[0], e3.inputs[0]); L.new(e3.outputs[0], N['Material Output'].inputs[0]); RD = obj('remolino', PAN.data.copy(), REM, None); RD.data.materials.clear(); RD.data.materials.append(rm)
 DES = lamina('destello', 9, 9, PO, halo('destello', '#c8ffe8', 0, 1.5), (0, -.4, 0)); T2 = Texto('t2', [('ESTAMOS CREANDO', 'blanco', .80), ('SQUISHY HEIST', 'oro', 1.10)], HUD, alto=.34)
-CLIPS = [(9.0, 'camino'), (17.6, 'lleva'), (26.7, 'base'), (57.1, 'hongui'), (81.3, 'vuelve')]; CT = [E['portal'] + .30, E['roblox'] + .25, E['ustedes'] + .15, E['finh2'] - .15, E['finh2'] + 1.35, 99]
+CLIPS = [(1.6, 'camino'), (4.0, 'plaza'), (15.55, 'entra a su base'), (26.65, 'recoge monedas'), (33.0, 'squishies')]; CT = [E['portal'] + .30, E['roblox'] + .25, E['ustedes'] + .15, E['finh2'] - .15, E['finh2'] + 1.35, 99]
 SQ2 = [squishy('sq_v2', A, '#3fe03c', '#d8ffb8', (-1.75, .9, 0), .50, 'feliz', rot=.25), squishy('sq_a2', A, '#2196ff', '#c0f0ff', (-.62, 1.9, 0), .56, 'risa', rot=.1)]
 # ------------------------------------------------------------ 3: ideas alrededor de Pipe
 A = ESC['s3']; IC = []; 
@@ -129,7 +129,7 @@ def estado(t, f):
         cielo(CS2, 1.0); LK.data.energy = 560; LF.data.energy = 200; LV.data.energy = 700; LO.data.energy = 650; LA.data.energy = 120; sol.energy = 2.4; fuerza('neon_v', 2.6); fuerza('neon_o', 2.2); fuerza('neon_t', 2.4); fuerza('raya', .5); nivel('halo_f', .7)
         ab = brinca(t, E['portal'] - .1, .55, .10); PO.scale = (ab, ab, ab); i = max([j for j in range(len(CLIPS)) if t >= CT[j]] or [-1]); REM.rotation_euler = (0, -t * 2.2, 0); des = 0
         ver([PAN], i >= 0); ver([RD], i < 0)
-        if i >= 0: n = int((CLIPS[i][0] - 6 + (t - CT[i])) * 30) + 1; jim.image = foto(f'{JU}{n:05d}.jpg', 'juego'); des = max(0, 1 - (t - CT[i]) / .24) * 1.7
+        if i >= 0: n = int((CLIPS[i][0] + (t - CT[i])) * 30) + 1; jim.image = foto(f'{JU}{n:05d}.jpg', 'juego'); des = max(0, 1 - (t - CT[i]) / .24) * 1.7
         else: des = max(0, 1 - (t - E['portal'] + .1) / .4) * 1.2 if t > E['portal'] - .1 else 0
         if i + 1 < len(CLIPS) and CT[i + 1] - t < .10: des = max(des, 1.7 * (1 - (CT[i + 1] - t) / .10))
         nivel('destello', des); em2.inputs[1].default_value = 1.0
