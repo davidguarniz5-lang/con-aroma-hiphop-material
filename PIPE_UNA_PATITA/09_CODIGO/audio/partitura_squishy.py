@@ -1,7 +1,9 @@
 """Música y sonido ORIGINALES del tráiler de Squishy Heist: aventura de videojuego en Do mayor (sintetizadores brillantes, percusión moderna, subida antes del VIP y final con firma sonora). Sin grabaciones ajenas.
+Con CANCION=<carpeta con drums.wav, bass.wav y other.wav> usa esa pista (sin voces) en lugar de la música original; los efectos quedan iguales. La canción no va en el repositorio.
 uso: partitura_squishy.py <datos> <salida>   (datos: voz_limpia.wav, timeline.json, cues.json = momentos.json)"""
-import sys; sys.path.insert(0, sys.argv[0].rsplit('/', 1)[0] if '/' in sys.argv[0] else '.')
+import sys, os; sys.path.insert(0, sys.argv[0].rsplit('/', 1)[0] if '/' in sys.argv[0] else '.')
 from efectos import *; import math
+CA = os.environ.get('CANCION'); _camp = campana; campana = lambda m, *a: _camp(m - 4 if CA else m, *a)   # las campanitas pasan al tono de la canción
 bus['bajo'] = np.zeros((N, 2)); M = put; kt = lambda d: np.arange(int(d * SR)) / SR
 def sierra(m, d, v=1, corte=3200, n=5):   # acorde brillante, ancho
     k = kt(d + .12); o = np.zeros((len(k), 2))
@@ -61,5 +63,14 @@ crece(c.sorpresa - .03, 1.75, .62); GG(c.sorpresa, golpe(42, .9, .12), 1.2); bri
 [moneda(c.vip + .15 + .11 * i, .18, .6 - .15 * i) for i in range(8)]; GG(c.vip, golpe(48, .6, .15), .8); [moneda(q, .09, p) for q, p in ((28.4, -.5), (29.5, .4), (31.1, -.2), (33.9, .5), (34.6, -.4))]
 salto(c.s5 + .06); cae(c.s5 + .45, .5); [X(c.abajo + .12 * i, pop(700 - 120 * i, 460 - 80 * i, .10), .25) for i in range(3)]
 crece(c.nos - .02, .8, .28); GG(c.nos, golpe(46, .7, .12), .95); brillo(c.nos + .03, .13); X(44.40, soplo(.5, 600, 5200, .6, 1.8), .22); brillo(44.45, .07, 88)
+if CA:   # (segundo del video, segundo de la canción): cae Pipe -> golpe; sorpresa -> pausa con melodía y golpe en el VIP; sigue en la misma cuadrícula de compases
+    from scipy.signal import resample_poly
+    CO = 1.45455; P0 = [(0, 35.48), (c.s4 - .05, 77.13 - (c.sorpresa - c.s4) - .05), (c.sorpresa + 5 * CO, 77.13 + 21 * CO), (c.fin, None)]
+    pz = sum(sf.read(f'{CA}/{k}.wav')[0] for k in ('drums', 'bass', 'other')); pz = resample_poly(pz, 160, 147, axis=0); pz = filt(pz, 'high', 32); bus['cancion'] = np.zeros((N, 2)); x = int(.012 * SR)
+    for (a, q), (z_, _) in zip(P0, P0[1:]):
+        n = int((z_ - a) * SR) + x; y = pz[int(q * SR):int(q * SR) + n].copy(); e = np.ones(n); e[:x] = np.linspace(0, 1, x); e[-x:] = np.linspace(1, 0, x); i = int(a * SR); k = min(n, N - i); bus['cancion'][i:i + k] += (y * e[:, None])[:k]
+    kk = np.arange(N) / SR; bus['cancion'] *= np.interp(kk, [0, .9, 1.0, z - .02, z + .55, 45], [.35, .5, 1, 1, .25, 0])[:, None]; w_ = bus['cancion'][int(SR):int(23 * SR)]; bus['cancion'] *= .1 / np.sqrt((w_ ** 2).mean())
+    for q in ('cuerdas', 'guit', 'perc', 'bajo', 'tromp', 'piano'): bus[q][:] = 0
 from mezcla_voz import *
+if CA: mezclar([(0, 0), (c.s4, 0), (c.sorpresa, .5), (c.nos, 1), (c.fin, 1)], dict(det=-28.5, cancion=float(os.environ.get('NIVEL', 2.5))), bajada=float(os.environ.get('BAJADA', 7)), cola=.35, golpes=-8); sys.exit()
 mezclar([(0, -1), (.95, 0), (c.s4, 0), (c.s4 + .1, -2), (c.sorpresa - .1, .5), (c.sorpresa, 2), (c.s5, 1), (c.nos, 1.5), (c.fin, 1.5)], dict(cuerdas=-28.5, guit=-31, perc=-24.5, bajo=-26, tromp=-31, det=-27.5), bajada=6, cola=.35, golpes=-6)

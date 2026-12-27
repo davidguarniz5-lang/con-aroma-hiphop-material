@@ -32,7 +32,7 @@ MUSICA=<canciones> python 09_CODIGO/audio/partitura_pvz.py <datos> <salida> [sin
 python 09_CODIGO/squishy/tiempos.py <datos>/   # tráiler de Squishy Heist: momentos clave a partir de la voz
 node 09_CODIGO/squishy/pipe_render.cjs <datos> <salida> 0-1350   # Pipe en 2D (dibujo original) con fondo transparente
 python 09_CODIGO/squishy/escenas.py <datos>/ <cuadros>/ 720 2 f=0-1350 0/3   # mundo 3D en Blender (0/3, 1/3 y 2/3 a la vez)
-python 09_CODIGO/audio/partitura_squishy.py <datos> <salida>   # música y efectos originales
+python 09_CODIGO/audio/partitura_squishy.py <datos> <salida>   # música y efectos originales (con `CANCION=<carpeta>` usa otra pista ya separada, sin voces; no está en este repositorio)
 python 09_CODIGO/squishy/montaje.py <datos>/ <cuadros>/ <pipe>/ <fuente> <salida> 0 1350   # Pipe nítido sobre el 3D, brillo y subtítulos
 python 09_CODIGO/voz/hablar.py "Texto" salida.wav          # voz de PIPE
 node 09_CODIGO/kit/kit.cjs .                               # láminas y plantillas

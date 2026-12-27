@@ -22,7 +22,9 @@
 - Publica cuanto antes: la fecha límite es el 31 de diciembre.
 - Guarda la lista de usuarios que comentaron. Nunca pidas contraseñas ni códigos.
 - Activa la etiqueta de TikTok **«Contenido generado por IA»**: la voz es sintética.
-- La música es original, hecha para este video. No usa canciones de nadie.
+- Hay dos versiones:
+  - **Con la canción elegida**, de cjnobeat, Mc Leozin y Mc Rd. Lleva solo el ritmo, sin voces, porque la letra tiene groserías y partes sexuales. La canción es de sus autores: TikTok puede silenciar el video o limitarlo.
+  - **Con música original**, hecha para este video. Sirve de respaldo si silencian la otra.
 
 ## Guion con tiempos
 
