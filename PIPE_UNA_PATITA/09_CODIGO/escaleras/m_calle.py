@@ -1,0 +1,66 @@
+"""La calle: panadería, casa de dos pisos con balcón y taller de elevadores"""
+from verde import *; from reparto import *
+import random; R = random.Random(3); V_ = Verde(); AV = Aves(); K.cielo(rot=1.2)
+bla = mat('blanco_k', ph='painted_plaster_wall', coord='Object', esc=.12, tinte='#fbf3e4', brillo=1.2); hue = mat('acera_k', ph='brushed_concrete', coord='Object', esc=.16, tinte='#fff4e4', brillo=1.15, nor=.7); asf = mat('asfalto', ph='asphalt_02', coord='Object', esc=.10, brillo=.98, tinte='#8f9096'); ray = mat('raya', '#e6e2d4', .7); neg = mat('hierro', '#0d0e10', .32, met=.7); vid = mat('vidrio_k', '#1a3350', .05, coat=1, met=.3); luz_ = mat('luz_k', '#ffe9b8', .6, emi=1.1); pav = mat('plaza', ph='concrete_pavers_02', coord='Object', esc=.105, tinte='#d8c6b4', brillo=1.09, contraste=.10, nor=1.5); made = mat('madera_k', ph='brown_planks_03', coord='Object', esc=.25, tinte='#b87a4a')
+caja('campo', (900, 700, .4), None, V_.tierra, (60, 150, -.35), b=0)
+def ventana(x, y, z, w, h, m=None, div=1, par=None):
+    caja('vi', (w, .3, h), par, m or vid, (x, y, z), b=.02); [caja('ma', (.30, .55, h + .5), par, bla, (x + s * (w / 2 + .08), y - .08, z), b=.03) for s in (-1, 1)]; caja('ma', (w + .8, .6, .34), par, bla, (x, y - .1, z + h / 2 + .12), b=.04); caja('ma', (w + 1.1, .9, .28), par, bla, (x, y - .2, z - h / 2 - .1), b=.04)
+    if div: caja('md', (.14, .42, h), par, bla, (x, y - .06, z), b=.01); caja('md', (w, .42, .14), par, bla, (x, y - .06, z), b=.01)
+def toldo(cx, y, z, w, c, k=13, cae=2.0, sale=2.6, c2='#fdf6ea'):
+    m = [mat('tol' + c, c, .75, bump=.12, bn=50), mat('tol' + c2, c2, .75, bump=.12, bn=50)]; V, F = [], ([], [])
+    for i in range(k + 1): V += [(cx - w / 2 + w * i / k, y + a, z + b) for a, b in ((0, 0), (-sale, -cae), (-sale - .04, -cae - .6))]
+    for i in range(k): F[i % 2].extend([(i * 3, i * 3 + 1, i * 3 + 4, i * 3 + 3), (i * 3 + 1, i * 3 + 2, i * 3 + 5, i * 3 + 4)])
+    for f, q in zip(F, m): o = obj('tol', malla('tol', V, f, False), None, q); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .1
+# ---- panadería
+lad = mat('ladrillo_p', ph='large_red_bricks', coord='Object', esc=.13, tinte='#ff9a84', brillo=1.0, nor=1.4)
+caja('ed', (19, 15, 24), None, lad, (0, 7.5, 12), b=.04); caja('cor', (20.2, 16.2, 1.1), None, bla, (0, 7.5, 24.3), b=.1); caja('cor2', (19.6, 15.6, .5), None, bla, (0, 7.5, 23.2), b=.06); caja('ban', (19.5, 15.5, .5), None, bla, (0, 7.5, 16.0), b=.05); caja('ban', (19.5, 15.5, .6), None, bla, (0, 7.5, 9.1), b=.05)
+for j, z in enumerate((12.6, 19.6)):
+    for i, x in enumerate((-6, 0, 6)):
+        ventana(x, -.1, z, 2.9, 3.7, div=0)
+        if (i, j) in ((1, 0), (2, 0), (1, 1), (0, 1)): rotulo('ren', ['t_renta'], 2.3, 1.2, (x, -.42, z - .3), emi=.2, marco='#f4f1ea', esp=.08)
+        else: caja('ct', (1.0, .1, 3.5), None, mat('cortina', '#cdb896', .9, bump=.5, bn=12), (x - .85, -.24, z), b=.04)
+for x in (-5.6, 5.6): caja('vt', (6.6, .3, 4.6), None, luz_, (x, .02, 3.6), b=.02); caja('vz', (7.2, .5, 1.0), None, mat('zocalo_p', '#2f8a5a', .5), (x, -.1, .8), b=.04); [caja('vm', (.2, .4, 4.8), None, bla, (x + q, -.1, 3.6), b=.02) for q in (-3.4, -1.1, 1.1, 3.4)]; [(caja('es', (6.2, .8, .12), None, made, (x, -.35, z), b=.02), [esfera('pan', .30, None, mat('pan%d' % (i % 3), ('#d98a3a', '#c06a24', '#eab46a')[i % 3], .6, bump=.5, bn=6), (x - 2.7 + i * .68, -.45, z + .25), (1.25, .9, .7), 12) for i in range(9)]) for z in (1.9, 3.5)]
+caja('pu', (2.9, .3, 5.6), None, mat('puerta_p', '#2f78b0', .4, coat=.3), (0, -.05, 2.9), b=.04); caja('pv', (2.0, .34, 2.6), None, luz_, (0, -.08, 3.9), b=.02); toldo(0, -.2, 8.4, 19, '#1f8a4c'); caja('le', (10.6, .5, 1.75), None, mat('let_p', '#5a2418', .5), (0, -.5, 9.6), b=.08); lamina('lt', 10.2, 1.6, None, mat('t_panaderia', tex=f'{Z.TX}t_panaderia.png', ru=.4, emi=.6), (0, -.78, 9.6))
+def calle(x0, x1, y=-13.5): L = x1 - x0; c = (x0 + x1) / 2; caja('ac', (L, 7.0, .35), None, hue, (c, -3.9, .0), b=.05); caja('ca', (L, 11, .1), None, asf, (c, y, -.05), b=0); [caja('ry', (2.8, .3, .02), None, ray, (x, y, .02), b=0) for x in range(int(x0) + 2, int(x1), 7)]; caja('ac2', (L, 3, .35), None, hue, (c, y - 7.2, .0), b=.05)
+calle(-46, 34); caja('pz', (90, 14, .3), None, pav, (0, -29.5, -.05), b=0)
+for x, y, e in ((-15.5, -21, 1.25), (-22, 6, 1.2), (17, 8, 1.1), (26, 4, 1.2), (-30, 14, 1.4), (14, 26, 1.4), (-12, 28, 1.5), (31, 20, 1.3)): V_.arbol(x, y, e)
+V_.pasto(-45, -10.2, .5, 16, 380); V_.pasto(10.4, 34, .5, 16, 260); [V_.arbusto(x, 1.6, .9) for x in (-13, -16, 12, 15, 19)]; V_.farol([(12.5, -5.6), (-13.5, -5.6)])
+# ---- casa de ricos
+Q = 80; bei = mat('beige_r', ph='painted_plaster_wall', coord='Object', esc=.12, tinte='#dcc09a', brillo=1.12, nor=1.4)
+caja('cr', (30, 12, 19), None, bei, (Q, 6, 9.5), b=.05); caja('cc', (31.4, 13.4, 1.2), None, bla, (Q, 6, 19.4), b=.12); caja('cb', (30.6, 12.6, .7), None, bla, (Q, 6, 9.8), b=.08); caja('cz', (30.6, 12.6, .9), None, hue, (Q, 6, .45), b=.06); [caja('pil', (1.1, .5, 18.5), None, bla, (Q + s * 14.4, -.05, 9.4), b=.06) for s in (-1, 1)]
+for x, z in ((-8.4, 5.0), (8.4, 5.0), (-8.4, 14.4), (8.4, 14.4)): ventana(Q + x, -.1, z, 3.2, 4.6); [caja('pe', (1.3, .16, 4.8), None, mat('persiana', '#2f5f86', .6), (Q + x + s * 2.6, -.12, z), b=.03) for s in (-1, 1)]
+caja('pt', (3.7, .4, 7.4), None, mat('puerta_r', '#8a3f1a', .38, coat=.4, bump=.15, bn=5), (Q, -.1, 4.0), b=.05); [caja('pq', (1.3, .12, 2.6), None, mat('puerta_r2', '#743212', .4, coat=.4), (Q + s * .82, -.33, z), b=.06) for s in (-1, 1) for z in (2.3, 5.6)]; [caja('pm', (.5, .7, 8.0), None, bla, (Q + s * 2.15, -.2, 4.2), b=.05) for s in (-1, 1)]; caja('pm', (5.4, .8, .6), None, bla, (Q, -.25, 8.2), b=.07); esfera('pp', .2, None, mat('oro_k', '#e0a82a', .25, met=1), (Q + 1.35, -.5, 4.0)); caja('pg', (6, 2.6, .5), None, hue, (Q, -1.4, .3), b=.06)
+caja('pb', (3.4, .3, 6.4), None, vid, (Q, -.05, 13.6), b=.02); [caja('pm', (.4, .6, 6.8), None, bla, (Q + s * 1.9, -.15, 13.7), b=.04) for s in (-1, 1)]; caja('pm', (4.6, .7, .5), None, bla, (Q, -.2, 17.1), b=.06)
+caja('bal', (9.4, 4.0, .6), None, bla, (Q, -2.1, 10.1), b=.10); caja('bal2', (8.6, 3.4, .4), None, bla, (Q, -1.8, 9.7), b=.10); [caja('men', (.5, 2.0, .9), None, bla, (Q + x, -1.2, 9.2), b=.12) for x in (-3.4, -1.7, 0, 1.7, 3.4)]
+for x0, y0, x1, y1 in ((-4.5, -3.9, 4.5, -3.9), (-4.5, -3.9, -4.5, -.2), (4.5, -3.9, 4.5, -.2)): tubo('bh', [(Q + x0, y0, 13.0), (Q + x1, y1, 13.0)], .11, None, neg, 10); n = int(math.hypot(x1 - x0, y1 - y0) / .62); [tubo('bb', [(Q + lerp(x0, x1, i / n), lerp(y0, y1, i / n), 10.4), (Q + lerp(x0, x1, i / n), lerp(y0, y1, i / n), 13.0)], .05, None, neg, 6) for i in range(n + 1)]
+caja('pq', (60, 26, .3), None, pav, (Q, -13, -.05), b=0); [V_.arbol(Q + x, y, e) for x, y, e in ((-20, -3, 1.2), (21, -2, 1.2), (-17, 16, 1.3), (18, 18, 1.4), (0, 26, 1.5))]; [V_.arbusto(Q + x, -1.6, .85) for x in (-12, -10.4, -5.6, 5.6, 10.4, 12)]
+# ---- taller
+W = 170; cel = mat('celeste', ph='painted_plaster_wall', coord='Object', esc=.12, tinte='#a8cfe4', brillo=1.12)
+caja('ta', (27, 12, 13), None, cel, (W, 6, 6.5), b=.05); caja('tz', (27.4, 12.4, 1.0), None, mat('azul_t', '#24508a', .5), (W, 6, .5), b=.05); caja('tc', (28.4, 13.4, .8), None, mat('gris_t', '#5a6672', .4, met=.4), (W, 6, 17.6), b=.08); caja('tf', (27.4, .8, 5.6), None, mat('marino', '#13235c', .4, coat=.2), (W, -.2, 14.8), b=.06); lamina('tr', 13.6, 3.81, None, mat('t_repara', tex=f'{Z.TX}t_repara.png', ru=.4, emi=.35), (W, -.64, 14.9)); [caja('tm', (27.8, 1.0, .3), None, mat('naranja_t', '#f0901c', .4), (W, -.2, z), b=.05) for z in (12.0, 17.5)]
+toldo(W, -.5, 12.0, 27.6, '#f28a1a', 17, 1.6, 2.9, '#ffb04a'); g = nodo('uni', None, (W, -.35, 9.1)); caja('un', (12.6, .3, 1.75), g, mat('marino'), (0, 0, 0), b=.06); UD = {q: [lamina(q, 12.2, 1.55, g, mat(q, tex=f'{Z.TX}{q}.png', ru=.4, emi=.4), (0, -.18, 0))] for q in ('t_unica', 't_duena')}
+caja('dp', (4.2, .3, 7.0), None, mat('puerta_t', '#2f86b0', .15, coat=.6), (W - 5.6, -.1, 3.9), b=.04); [caja('dm', (.35, .6, 7.4), None, neg, (W - 5.6 + s * 2.25, -.15, 4.0), b=.03) for s in (-1, 1)]; caja('dm', (4.9, .6, .4), None, neg, (W - 5.6, -.15, 7.6), b=.03); tubo('dh', [(W - 4.1, -.5, 3.2), (W - 4.1, -.5, 4.8)], .09, None, mat('plata_t', '#cfd3d8', .2, met=1), 8)
+caja('vw', (8.4, .2, 5.0), None, luz_, (W + 4.2, .1, 4.6), b=0); [caja('vf', (.35, .6, 5.5), None, neg, (W + 4.2 + s * 4.3, -.15, 4.6), b=.03) for s in (-1, 1)]; [caja('vf', (8.9, .6, .4), None, neg, (W + 4.2, -.15, z), b=.03) for z in (2.0, 7.2)]; gr = mat('engrane', '#8b9299', .3, met=1, bump=.2, bn=30); cb = mat('cobre', '#c8742c', .3, met=1)
+def engrane(x, z, r, m): tubo('en', [(x, -.05, z), (x, -.35, z)], [r, r], None, m, 28); [caja('ed', (.30, .3, .34), None, m, (x + (r + .1) * C(a), -.2, z + (r + .1) * S(a)), (0, -a, 0), b=.03, seg=1) for a in [2 * PI * i / 12 for i in range(12)]]; tubo('ej', [(x, -.33, z), (x, -.45, z)], [.25, .25], None, neg, 14)
+engrane(W + 2.0, 5.2, 1.1, gr); engrane(W + 4.3, 4.2, .8, cb); engrane(W + 6.6, 5.4, 1.25, gr); caja('cj', (2.4, .7, 1.0), None, mat('caja_h', '#c8241c', .35, coat=.3), (W + 4.8, -.5, 2.75), b=.06)
+calle(W - 46, W + 46, -15.5); caja('ces', (92, 9, .2), None, V_.tierra, (W, -5, .10), b=0); caja('sen', (30, 4.4, .22), None, hue, (W, -2.6, .12), b=.05); V_.pasto(W - 40, W + 40, -9.4, -5.0, 420, .5, .8, .2); V_.pasto(W - 45, W - 14, -4.6, 12, 200, z=.2); V_.pasto(W + 14, W + 45, -4.6, 12, 200, z=.2); [V_.arbol(W + x, y, e) for x, y, e in ((-21, 4, 1.2), (22, 5, 1.25), (-32, 12, 1.4), (34, 14, 1.4), (-8, 27, 1.5), (12, 29, 1.5))]
+gente()
+w1 = gente_('w1', ['n5'], ('feliz',), piel='#d9a57e', sup='#9fa9c8', pan='#23262e', pelo='mono', pcol='#5a2a14'); ri = gente_('ri', ['o9800'], ('orgullo', 'sonrisota'), piel='#d9a57e', sup='#17171d', pan='#17171d', zap='#d9a01c', w=.95); corona(ri.cab, .96, .62, piel=False, esc=.92); lg = mat('lente', '#08080a', .08, coat=1)
+for s in (-1, 1): caja('le', (.52, .10, .34), ri.cab, lg, (s * .30, -.68, .78), b=.08, seg=4)
+caja('lp', (.2, .06, .07), ri.cab, lg, (0, -.68, .84), b=.02); [tubo('ca', [(.44 * C(a), -.30 - .28 * S(a) * 0 - .30, 3.72 - 2 - .42 * S(a)) for a in [PI * i / 12 for i in range(13)]], .06, ri.tor, mat('oro_v', '#e6a51c', .26, met=.95, coat=.3), 8)]
+ab = abuela(['o2000000', 'r0', 'n0'], ('abuela', 'abuela_picara', 'abuela_viva', 'abuela_risa'), con_flor=False); ob = obrero(['n40', 'v2000040']); tel = caja('tel', (.40, .14, .95), ab.mu[0], mat('telefono', '#0c0d10', .15, coat=1), (.0, .36, -.40), b=.05); BI = [mueve(nodo(f'bi{i}')) for i in range(24)]; [lamina('b', 1.35, .675, g, mat('t_billete', tex=f'{Z.TX}t_billete.png', ru=.7), (0, 0, 0), curva=.10) for g in BI]
+def base(t, duena=False):
+    muestra(UD, 't_duena' if duena else 't_unica'); AV.guarda(); ver([tel], False); [g.__setattr__('location', (0, 0, -60)) for g in BI]
+@T(7)
+def _(t, u, d): base(t); AV.vuela(t, 6, 50, 38, 20); camina(w1, 2.7 * u, -7.4, -4.6, PI / 2, L=1.15); camara((lerp(-7.6, -7.0, u / d), lerp(-60, -58, u / d), 5.8), (.4, 0, 12.0), 42, t=t)
+@T(8)
+def _(t, u, d):
+    base(t); AV.vuela(t, Q, 40, 40, 14); w = t * 7.5; cara(ri, 'sonrisota' if S(t * 2) > -.2 else 'orgullo'); parado(ri, Q + .4, -2.3, 10.4, .06, t, br=((1.7 + .75 * S(w), .55, 0), (1.7 + .75 * S(w + PI), .55, 0)), an=(.5 + .3 * C(w), .5 - .3 * C(w)), cab=(-.05, .08 * S(t * 3.7), .10 * S(t * 2.4)), tor=(0, .05 * S(w * .5), .10 * S(w))); sal(ri, 'o9800')
+    for i, g in enumerate(BI): h = random.Random(i); T_ = 2.4; v = ((t + i * T_ / 24) % T_); s = -1 if i % 2 else 1; vx = s * h.uniform(.8, 3.4); g.location = (Q + .4 + s * 1.2 + vx * min(v, 1.3) + .5 * S(v * 5 + i), -3.6 - h.uniform(.8, 2.6) * min(v, 1.2), 15.2 + 3.0 * v - 3.1 * v * v * (.75 if v < 1 else .75)); g.rotation_euler = (v * h.uniform(3, 6) + i, S(v * 6 + i) * .9, v * h.uniform(-3, 3)); g.scale = (min(1, v * 9 + .01),) * 3
+    camara((Q - 2.2, lerp(-29.6, -28.4, u / d), 4.0), (Q + .1, 0, 11.0), 47, t=t)
+@T(94)
+def _(t, u, d): base(t); cara(ob, 'sonrisota' if u < 1.2 else 'feliz'); sal(ob, 'n40'); w = .4 * S(t * 10); parado(ob, W + 1.6, -5.2, .2, 0, t, br=((2.4 + .1 * S(t * 10), .45 + w * .5, 0), (.1, .25, 0)), an=(.5 + w, .3), cab=(-.02, .10 * S(t * 3), 0)); camara((W, lerp(-46, -43, eo(u / d)), 5.0), (W + .2, 0, 10.0), 41, t=t)
+@T(95)
+def _(t, u, d):
+    m = F_(3589); base(t, t >= m); k = ss(m, m + .15, t); cara(ab, 'abuela_picara'); cara(ob, 'sonrisota'); saldo_en(ab, t, [(m, 'r0', 'r0', 9)], 'o2000000'); saldo_en(ob, t, [(m, 'v2000040', 'v2000040', 9)], 'n40'); q = .12 * S(t * 12) * (1 - k); parado(ab, W - 2.0, -5.4, .2, .30, t, br=((.05, .2, 0), (1.10 + q, .25, .10)), an=(.2, .35), cab=(0, 0, .20)); parado(ob, W + 2.0, -5.4, .2, -.30, t, 2, br=((1.10 + q, .25, .10), (.05 + 2.2 * k, .25, 0)), an=(.35, .3), cab=(-.10 * k, .10 * S(t * 11) * k, -.20), agacha=-0.0); ob.raiz.location[2] += .35 * abs(S((t - m) * 10)) * k; camara((W, lerp(-29.6, -28.4, u / d), 4.8), (W, 0, 7.8), 40, t=t)
+@T(98)
+def _(t, u, d): base(t, True); ver([tel], True); cara(ab, 'abuela_picara' if u < .6 else 'abuela_viva'); sal(ab, 'n0'); parado(ab, W + .2, -4.6, .2, .10, t, br=((2.15, .30, 0), (.10, .30 + .05 * S(t * 4), 0)), an=(1.95, .3 + .1 * S(t * 5)), cab=(.04 + .03 * S(t * 6), .12, .10 + .05 * S(t * 3))); camara((W - .2, lerp(-20.4, -19.4, u / d), 4.2), (W + .2, -2, 5.9), 40, ap=4.5, f=(W, -5, 4), t=t)

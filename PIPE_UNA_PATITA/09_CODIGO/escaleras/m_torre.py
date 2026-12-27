@@ -133,7 +133,7 @@ def _(t, u, d):
     camara((-8.7, -23.5, z0 + 4.6), (-6.9, -4.2, z0 + 6.0 + 1.2 * cl(u / d)), 44, t=t, mano=.02 + .10 * max(0, golpe(t, m, 20, 5)))
 
 @T(97)
-def _(t, u, d): h = 36.1 * PISO; base(t, 36, h, tel=True, luz=.9 if int(t * 11) % 5 else .5); k = ss(F_(3676), F_(3682), t); cara(to, 'preocupado' if u > .25 else 'asombro'); sal(to, 'o9800000'); parado(to, -6.55, -4.1, .6 + h, .10, t, br=((1.0 * k + .1, .30 + .55 * k, .0), (.25, .42, 0)), an=(.3 + 1.9 * k, .5), cab=(-.04 + .03 * S(t * 17), -.10 * k, .10 * S(t * 6))); camara((-5.6, -15.2, h + 4.6), (-6.95, -4.2, h + 4.3), 38, ap=2.6, f=(-6.8, -5, h + 4), t=t, mano=.04)
+def _(t, u, d): h = 36.1 * PISO; base(t, 36, h, tel=True, luz=.9 if int(t * 11) % 5 else .5); k = ss(F_(3676), F_(3682), t); cara(to, 'preocupado' if u > .25 else 'asombro'); sal(to, 'o9800000'); parado(to, -6.55, -4.1, .6 + h, .10, t, br=((2.05 * k + .1, .30, .0), (.25, .42, 0)), an=(.3 + 1.6 * k, .5), cab=(-.04 + .03 * S(t * 17), -.10 * k, .10 * S(t * 6))); camara((-5.6, -15.2, h + 4.6), (-6.95, -4.2, h + 4.3), 38, ap=2.6, f=(-6.8, -5, h + 4), t=t, mano=.04)
 @T(99)
 def _(t, u, d): base(t); m = F_(3766); k = cl((t - m + .16) / .34); a = PI * ss(0, 1, k); muestra(LD, 't_elevador' if k < .5 else 't_elev_abuela'); LE.rotation_euler = (0, 0, a if k < .5 else a - PI); camara((lerp(-12.3, -11.9, u / d), lerp(-20.4, -19.4, u / d), 4.0), (-11.6, -8.6, 4.5), 40, ap=5, t=t)
 @T(100)

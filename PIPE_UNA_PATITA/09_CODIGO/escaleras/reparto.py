@@ -44,7 +44,7 @@ def torres(vs, cs=('orgullo',), n='to'):
     for j in range(nv):
         for i in range(nu): a = j * (nu + 1) + i; F.append((a, a + 1, a + nu + 2, a + nu + 1))
     q = obj('capa', malla('capa', V, F), g, r); m = q.modifiers.new('s', 'SOLIDIFY'); m.thickness = .05
-    tel = mat('telefono', '#0c0d10', .15, coat=1); k.tel = [caja('tel', (.34, .12, .78), k.mu[0], tel, (.0, -.30, -.30), b=.05)]
+    tel = mat('telefono', '#0c0d10', .15, coat=1); k.tel = [caja('tel', (.40, .14, .95), k.mu[0], tel, (.0, .38, -.40), b=.05)]
     K.saldos(k, vs, 1.0, (0, -.72, 3.36 - k.hip)); return alta(n, k)
 def policia(n='po'):
     k = gente_(n, (), ('enojado', 'serio'), piel='#c98b52', sup='#1a3fa0', pan='#14307c', zap='#0c0c0e'); t = -k.hip; az = mat('gorra', '#12307e', .6, bump=.1); o = ORO(); ne = mat('charol', '#08080a', .15, coat=1)
