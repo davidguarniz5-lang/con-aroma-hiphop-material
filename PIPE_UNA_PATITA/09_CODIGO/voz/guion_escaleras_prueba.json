@@ -1,0 +1,37 @@
+{
+ "guion": [
+  [
+   "p1",
+   "En este pueblo, | cada escalón | que subes... | ¡te cuesta | un peso!",
+   0.1
+  ],
+  [
+   "p2",
+   "Mi abuela | tiene tres pesos... | ¡y el sábado | tiene que subir | doscientos!",
+   0.12
+  ],
+  [
+   "p3",
+   "Tu saldo | brilla | en el pecho.",
+   0.14
+  ],
+  [
+   "p4",
+   "Subes un escalón: | menos uno.",
+   0.12
+  ],
+  [
+   "p5",
+   "Bajas un escalón: | ¡más uno!",
+   0.14
+  ]
+ ],
+ "final": 1.0,
+ "pausas": {
+  ",": 0.06,
+  ".": 0.12,
+  "…": 0.09,
+  "": 0.05,
+  ":": 0.08
+ }
+}

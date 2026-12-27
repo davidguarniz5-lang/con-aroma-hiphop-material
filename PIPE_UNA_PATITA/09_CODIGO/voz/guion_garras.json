@@ -1,0 +1,139 @@
+{
+"guion": [
+[
+"h1",
+"¿León, tigre | u oso? | ¿Quién tiene | la garra | más poderosa?",
+0.3
+],
+[
+"h2",
+"¡Soy Pípe! | Y hoy van | a romper | diez materiales: | desde una | servilleta... | ¡hasta una | llanta con acero!",
+0.22
+],
+[
+"h3",
+"¡Suscríbete | y acompáñame | en esta aventura! | ¡Que empiece | el reto!",
+0.3
+],
+[
+"a1",
+"Primero, | un humano. | Servilleta... | ¡fácil! | Papel... | ¡fácil! | ¿Cartón? | ¡Ay! | Esas uñas | no son garras.",
+0.3
+],
+[
+"b1",
+"Ahora, | mi primo | el perro. | Rompe el cartón... | ¡pero la tela | lo frena!",
+0.18
+],
+[
+"b2",
+"Es que sus uñas | no son cuchillos: | son para | agarrarse | al correr.",
+0.28
+],
+[
+"c1",
+"¿Y el gato? | Él guarda | sus garras | en una funda. | ¡Por eso están | tan afiladas!",
+0.16
+],
+[
+"c2",
+"¡Adiós, tela! | ¡Adiós, sofá! | Pero el jean... | le gana.",
+0.3
+],
+[
+"d1",
+"¡Del cielo | baja el águila! | Ella no rasguña: | ¡aprieta!",
+0.16
+],
+[
+"d2",
+"Atraviesa el jean... | y se queda | atorada | en el fieltro.",
+0.3
+],
+[
+"e1",
+"En la nieve, | el lince. | Patas anchas, | como raquetas... | y ganchos | escondidos.",
+0.16
+],
+[
+"e2",
+"¡Corta el fieltro! | Pero el cuero | resiste.",
+0.3
+],
+[
+"m1",
+"Si te está | gustando, | déjame tu like... | ¡porque ahora | vienen | los pesados!",
+0.34
+],
+[
+"f1",
+"¡El león! | Rompe el cuero. | ¡Rompe la madera! | Y a la llanta... | solo la marca.",
+0.32
+],
+[
+"g1",
+"¡El tigre! | El felino | más grande | del mundo. | Su zarpazo | llega más hondo... | ¡y asoma | el acero!",
+0.34
+],
+[
+"i1",
+"Y el oso. | Garras de | hasta diez | centímetros, | que nunca | se esconden. | Son sus palas | para cavar.",
+0.2
+],
+[
+"i2",
+"¡Y abre | la llanta | de lado a lado! | ¿Tenemos | campeón?",
+0.4
+],
+[
+"j1",
+"Espera. | Falta uno. | Viajemos | setenta millones | de años... | ¡El Terizinosaurio!",
+0.2
+],
+[
+"j2",
+"Las garras | más largas | de la historia: | ¡medio metro! | Toma impulso... | ¡y se le parten!",
+0.3
+],
+[
+"j3",
+"Los científicos | creen que | eran muy frágiles. | Tal vez | solo servían... | ¡para presumir!",
+0.34
+],
+[
+"k1",
+"Así que, | en mi reto | imaginario... | ¡gana el oso! | No ganó | la más larga: | ganó la | más útil.",
+0.4
+],
+[
+"k2",
+"Bueno... | falto yo.",
+0.95
+],
+[
+"k3",
+"¡Fuerza bruta! | Y... | le quité | el taponcito.",
+0.4
+],
+[
+"z1",
+"Si disfrutaste | este video, | suscríbete | y activa las | notificaciones.",
+0.14
+],
+[
+"z2",
+"Y dime: | ¿quién ganaría | el reto de | la mordida? | ¡Nos vemos!",
+0.3
+]
+],
+"final": 1.6,
+"pausas": {
+",": 0.12,
+".": 0.24,
+"!": 0.24,
+"?": 0.38,
+":": 0.2,
+"…": 0.34,
+"": 0.07
+}
+}

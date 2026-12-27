@@ -1,0 +1,31 @@
+"""Une los cuadros: subtítulos palabra por palabra, -1/+1 que flotan sobre la cabeza y acabado de cine. montaje.py cuadros/ timeline.json tiempos.json fuente.ttf audio.wav salida.mp4 [paso]"""
+import sys, json, subprocess, numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+Q, TLf, Tf, F, AU, OUT = sys.argv[1:7]; ST = int(sys.argv[7]) if len(sys.argv) > 7 else 1; W, H, FPS = 1080, 1920, 30; T = json.load(open(Tf)); W_ = [w for l in json.load(open(TLf))['lines'] for w in l['words']]; N = round(T['fin'] * FPS)
+def fnt(z, _c={}):
+    if z not in _c: _c[z] = ImageFont.truetype(F, z); _c[z].set_variation_by_axes([900])
+    return _c[z]
+CL = {'pueblo', 'escalón', 'peso', 'tres', 'pesos', 'sábado', 'doscientos', 'saldo', 'pecho', 'menos', 'más', 'abuela', 'brilla'}
+def texto(t, z, col, bo=9, k=1.0, a=1.0):
+    f = fnt(z); b = f.getbbox(t, stroke_width=bo); im = Image.new('RGBA', (b[2] - b[0] + 40, b[3] - b[1] + 48)); d = ImageDraw.Draw(im); p = (20 - b[0], 16 - b[1]); s = Image.new('RGBA', im.size); ImageDraw.Draw(s).text((p[0], p[1] + 9), t, font=f, fill=(0, 0, 0, 150), stroke_width=bo, stroke_fill=(0, 0, 0, 150)); im = Image.alpha_composite(s.filter(ImageFilter.GaussianBlur(5)), im); ImageDraw.Draw(im).text(p, t, font=f, fill=col, stroke_width=bo, stroke_fill=(12, 10, 12, 255))
+    if abs(k - 1) > .004: im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.BICUBIC)
+    if a < 1: im.putalpha(im.getchannel('A').point(lambda v: int(v * a)))
+    return im
+def pon(c, im, x, y): c.paste(im, (int(x - im.width / 2), int(y - im.height / 2)), im)
+per = (T['C'] - T['B']) / 4.1; EV = [(T['B'] + .62 * per + j * per, 'em', '-1', -1) for j in range(3)] + [(T['menos'], 'av', '-1', -1), (T['mas'], 'av', '+1', 1)]; TOM = [T[k] for k in 'ABCDEFG'] + [T['fin']]
+yy, xx = np.mgrid[0:H, 0:W]; vi = (1 - .26 * np.clip((((xx / W - .5) * 1.25) ** 2 + ((yy / H - .5) * 1.12) ** 2) * 2.1 - .18, 0, 1))[..., None].astype(np.float32)
+ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS / ST), '-i', '-', '-i', AU, '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-maxrate', '14M', '-bufsize', '28M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
+for n in range(0, N, ST):
+    t = n / FPS; im = Image.open(f'{Q}{n:05d}.png').convert('RGB'); pr = json.load(open(f'{Q}{n:05d}.json'))
+    if im.size != (W, H): im = im.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 55, 2))
+    p = im.resize((W // 4, H // 4), Image.BILINEAR); a = np.asarray(p, np.float32); a = np.clip(a - 205, 0, 50) * 1.5; g = np.asarray(Image.fromarray(a.astype('uint8')).filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BICUBIC), np.float32); x = np.asarray(im, np.float32); x = 255 - (255 - x) * (255 - g * .75) / 255; im = Image.fromarray((x * vi).clip(0, 255).astype('uint8'))
+    k = max(i for i in range(7) if t >= TOM[i] - 1e-6)
+    for t0, q, s, lado in EV:
+        u = (t - t0) / .85
+        if not 0 <= u < 1 or not TOM[k] - 1e-6 <= t0 < TOM[k + 1]: continue
+        e = 1 + .45 * np.exp(-9 * u) * np.cos(16 * u) if u > 0 else .4; X, Y, _ = pr[q]; an = 190 if q == 'em' else 235; tx = texto(s, 128, (255, 44, 44, 255) if s[0] == '-' else (58, 226, 84, 255), 11, e, min(1, (1 - u) * 3.2)); pon(im, tx, min(W - 110, max(110, X * W + lado * an)), Y * H - 10 - 170 * (1 - (1 - u) ** 2))
+    c = [w for w in W_ if w['t'] - .03 <= t]
+    if c and t < c[-1]['e'] + .35:
+        w = c[-1]; s = ''.join(h for h in w['w'].lower() if h.isalpha() or h in 'áéíóúñ'); u = t - w['t'] + .03; pon(im, texto(s, 84, (255, 48, 48, 255) if s in CL else (255, 255, 255, 255), 9, 1 + .22 * np.exp(-u * 26)), W / 2, H * (.80 if k == 4 else .70))
+    ff.stdin.write(im.tobytes())
+ff.stdin.close(); ff.wait(); print('listo', OUT)
