@@ -8,7 +8,7 @@
 | `04_GUION_Y_STORYBOARD` | Guion y storyboard |
 | `05_VOZ` | Voz de referencia y grabaciones |
 | `06_MUSICA_Y_EFECTOS` | Música original y mezcla |
-| `07_GRAFICOS` | Logo, foto de perfil, portada, plantillas y `AVANCE_DE_PIPE.html` |
+| `07_GRAFICOS` | Logo, foto de perfil, banner y foto para YouTube, portada, plantillas y `AVANCE_DE_PIPE.html` |
 | `08_PUBLICACION` | `GUIA_PIPE.pdf`: personaje, voz, serie, textos para publicar y cuentas claras. `VIDEO_2_LA_LLORONA.md`: descripción, comentario y guion del video 2. `VIDEO_3_LOS_CARTELES.md`: lo mismo para el video 3, con todas las fuentes. `VIDEO_4_7_DIAS.md`: guion con tiempos exactos y un prompt visual por escena. `VIDEO_5_PLANTAS_VS_ZOMBIS.md`: descripción, comentario, guion con tiempos, canciones por escena y fuentes |
 | `09_CODIGO` | Programas que hacen la película, el audio y las piezas |
 | `10_PRODUCCION` | Capas del personaje, fondos y tiempos |
@@ -32,6 +32,8 @@ MUSICA=<canciones> python 09_CODIGO/audio/partitura_pvz.py <datos> <salida> [sin
 python 09_CODIGO/voz/hablar.py "Texto" salida.wav          # voz de PIPE
 node 09_CODIGO/kit/kit.cjs .                               # láminas y plantillas
 node 09_CODIGO/kit/herramienta.cjs 07_GRAFICOS/AVANCE_DE_PIPE.html
+node 09_CODIGO/marca/foto.cjs perfil.html 07_GRAFICOS/youtube_foto_de_perfil.png 2048 2048 durazno
+node 09_CODIGO/marca/foto.cjs banner.html 07_GRAFICOS/youtube_banner.png 2560 1440 final
 ```
 
 Fuentes Baloo 2, Manrope, Outfit y Lilita One, licencia OFL. three.js y opentype.js, licencia MIT. Las ilustraciones de PIPE son del proyecto.
