@@ -113,6 +113,8 @@ def _(t, u, d): h = lerp(120, 200, u / d); base(t, 36, h); sal(to, 'o9800000'); 
 def _(t, u, d): h = ALTO - 7.5 - 6 * (1 - eo(u / .8)); base(t, 100, h, luz=1.6); cara(to, 'orgullo'); sal(to, 'o9800000'); villano(t, -7, -4.2, .6 + h, .25); camara((-9.2 + .5 * u, -27.0, ALTO - 11.5), (-5.2, -3, ALTO - 7.4), 48, t=t)
 @T(21, 22)
 def _(t, u, d): base(t, 100, ALTO - 8, ver_f=TOP + 1); cara(to, 'orgullo'); tramo(t, TOP, 17, 897, 12, 6, 0, [(F_(909), 'v9800001', 'o9800001', .32), (F_(921), 'v9800002', 'o9800002', .32)], 'o9800000'); a = E(TOP, 0, 16).lerp(E(TOP, 0, 14), cl(u / 1.05)); camara((XE + .5, a.y - 7.6, a.z - 3.4), (XE + .1, a.y, a.z + 3.6), 56, t=t)
+@T(22)
+def _(t, u, d): i = F_(INI[21]); K.TOMAS[21](t, t - i, F_(FIN[22]) - i)      # sigue la toma 21 (dos cuadros)
 @T(23)
 def _(t, u, d): base(t, 36, 150); camara((150, -190 + 5 * u, 96), (6, 0, 104 + 2 * u), 40, t=t)
 @T(24)
