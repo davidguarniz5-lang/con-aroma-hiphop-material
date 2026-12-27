@@ -9,7 +9,7 @@ def model():
     if _m is None: _m=(AutoModelForCTC.from_pretrained(ID).eval(),AutoTokenizer.from_pretrained(ID))
     return _m
 def norm(w):
-    w=w.lower(); w=re.sub(r'\b18\b','dieciocho',w); w=w.replace('iphone','aifon').replace('ñ','n'); w=unicodedata.normalize('NFD',w); return re.sub('[^a-z]','',''.join(c for c in w if not unicodedata.combining(c)))
+    w=w.lower(); w=re.sub(r'\b18\b','dieciocho',w); w=re.sub(r'\b31\b','treintaiuno',w).replace('squishy','scuishi').replace('heist','jaist').replace('iphone','aifon').replace('ñ','n'); w=unicodedata.normalize('NFD',w); return re.sub('[^a-z]','',''.join(c for c in w if not unicodedata.combining(c)))
 def align(wav,text):
     m,tok=model(); x,sr=sf.read(wav,dtype='float32'); x=x if x.ndim==1 else x.mean(1); x=torchaudio.functional.resample(torch.tensor(x),sr,16000)
     words=text.split(); N=[norm(w) for w in words]; V=tok.get_vocab(); ids=[];own=[]

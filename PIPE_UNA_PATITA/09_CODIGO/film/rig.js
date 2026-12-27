@@ -17,6 +17,7 @@
       if (q.apex) { const [ax, ay] = q.apex, [bx, by] = q.B, l = Math.hypot(bx - ax, by - ay); p.u = [(bx - ax) / l, (by - ay) / l]; p.v = [p.u[1], -p.u[0]]; if (p.v[0] < 0) p.v = [-p.v[0], -p.v[1]]; p.L = q.open ? 188 : Math.min(l, 200); if (n === 'corazon') p.L = 150; }
       const nx = Math.ceil(q.w / 24), ny = Math.ceil(q.h / 24), v = [], ix = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v.push(i / nx * q.w, j / ny * q.h);
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; ix.push(a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1); }
+      if (q.brazo) p.brazo_img = await load(`${dir}/${n}_brazo.png`);
       if (q.manos) p.manos_img = await Promise.all([0, 1].map(i => load(`${dir}/${n}_pata${i}.png`)));
       p.grid = new Float32Array(v); p.idx = new Uint16Array(ix); p.out = new Float32Array(v.length * 2);
     }));
@@ -94,6 +95,12 @@ precision highp float; in vec2 uv; uniform sampler2D t; uniform vec4 k; uniform 
       c.save(); c.translate(hx - d * 14, hy - 14); c.rotate(Math.atan2(hy - 14 - y, d * (hx - x)) * d); c.restore(); const im = p.manos_img[i], q = p.manos[i]; c.save(); c.translate(x, y); c.rotate(r); c.drawImage(im, -q[2], -q[3]); c.restore(); });
   }
 
+  /* brazo suelto: manga de la misma sudadera + puño y pata originales. brazo = [angulo, alargue 0..1] (0 = saludo original; negativo baja hacia afuera) */
+  function brazo(c, p, s) {
+    const [g, al] = s.brazo || [0, 0], B = p.brazo, [hx, hy] = B.h, a = B.a0 + g, L = 118 + 90 * (al || 0), x = hx + Math.cos(a) * L, y = hy + Math.sin(a) * L, dx = Math.cos(a), dy = Math.sin(a), cx = hx + dx * L * .5 + (s.codo || 0) * dy, cy = hy + dy * L * .5 - (s.codo || 0) * dx, path = () => { c.beginPath(); c.moveTo(hx, hy); c.quadraticCurveTo(cx, cy, x + dx * 30, y + dy * 30); };
+    c.save(); c.lineCap = 'round'; c.save(); c.beginPath(); c.rect(0, 0, p.w, p.h); c.arc(hx + 40, hy + 25, 118, 0, 7, true); c.clip('evenodd'); path(); c.strokeStyle = INK; c.lineWidth = 262; c.stroke(); c.restore(); path(); c.strokeStyle = '#7a1026'; c.lineWidth = 220; c.stroke(); c.translate(x, y); c.rotate(g); c.drawImage(p.brazo_img, -B.piv[0], -B.piv[1]); c.restore();
+  }
+
   /* ---------- malla ---------- */
   const hsh = (i, j, k) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 * 2 - 1; };
   function noise(x, y, k) { const i = Math.floor(x), j = Math.floor(y), a = ss(0, 1, x - i), b = ss(0, 1, y - j); return lerp(lerp(hsh(i, j, k), hsh(i + 1, j, k), a), lerp(hsh(i, j + 1, k), hsh(i + 1, j + 1, k), a), b); }
@@ -131,7 +138,7 @@ precision highp float; in vec2 uv; uniform sampler2D t; uniform vec4 k; uniform 
   /* dibuja a PIPE: (x,y)=centro de la base en el lienzo, k=escala */
   function draw(ctx, name, st, x, y, k, t, o = {}) {
     const p = P[name], c = fx, s = { sx: 1, sy: 1, ...st }; if (face.width !== p.w || face.height !== p.h) { face.width = p.w; face.height = p.h; } else c.clearRect(0, 0, p.w, p.h);
-    c.drawImage(p.base_img, 0, 0); if (p.apex) { mouth(c, p, s); c.drawImage(p.lobes_img, p.lobes[0], p.lobes[1]); } if (s.blush) blush(c, p, s.blush); eyes(c, p, s); if (p.manos_img) manos(c, p, s); if (o.paint) o.paint(c, p);
+    c.drawImage(p.base_img, 0, 0); if (p.apex) { mouth(c, p, s); c.drawImage(p.lobes_img, p.lobes[0], p.lobes[1]); } if (s.blush) blush(c, p, s.blush); eyes(c, p, s); if (p.manos_img) manos(c, p, s); if (p.brazo_img) brazo(c, p, s); if (o.paint) o.paint(c, p);
     if (o.clip) { c.save(); c.globalCompositeOperation = 'destination-in'; c.beginPath(); o.clip.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.closePath(); c.fillStyle = '#000'; c.fill(); c.restore(); }
     ctx.save(); ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot); ctx.scale((o.flip ? -1 : 1) * k, k); s.M = ctx.getTransform(); ctx.restore(); warp(p, s, t);
     const cw = ctx.canvas.width, ch = ctx.canvas.height; if (glc.width !== cw || glc.height !== ch) { glc.width = cw; glc.height = ch; }
