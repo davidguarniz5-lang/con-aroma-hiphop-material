@@ -36,7 +36,7 @@ def pasto(im):
     g = tam(im, WM // 2, HM // 2, cv2.INTER_AREA); v = np.clip(((g[..., 1] - np.maximum(g[..., 0], g[..., 2])) / (g[..., 1] + .05) - .36) * 6, 0, 1); return tam(ga(v, 2), W0, H0) * PAS
 LUZ = np.array([-.46, -.62, .64], f32); LUZ /= np.linalg.norm(LUZ)
 TIPO = dict(dia=dict(key=(1.06, 1.0, .88), som=(.30, .42, .62), rim=(1., .92, .68), k=1.0, ray=(1., .93, .66)), noche=dict(key=(1.10, 1.20, 1.30), som=(.30, .34, .66), rim=(.62, .86, 1.), k=1.12, ray=(.52, .74, 1.)), morado=dict(key=(1.16, 1.08, 1.24), som=(.34, .28, .66), rim=(.86, .70, 1.), k=1.15, ray=(.72, .55, 1.)), cian=dict(key=(1.02, 1.01, 1.), som=(.20, .48, .66), rim=(1., 1., .92), k=1., ray=(.85, 1., 1.)))
-def ilumina(im, a, hz, am, fon, tipo, ps=.05):
+def ilumina(im, a, hz, am, fon, tipo, ps=.05, bor=1.):
     """devuelve (personajes, suelo) con la nueva luz. La imagen es la misma: solo se multiplica y suma luz"""
     q = TIPO[tipo]; inf = ga(am, 9); bul = np.sqrt(np.clip(inf, 0, 1)) * .5 + ga(hz.astype(f32), 3) * 1.6; gx = cv2.Sobel(bul, -1, 1, 0, ksize=3) * 2.6; gy = cv2.Sobel(bul, -1, 0, 1, ksize=3) * 2.6; n = 1 / np.sqrt(gx * gx + gy * gy + 1); nl = (-gx * LUZ[0] - gy * LUZ[1] + LUZ[2]) * n; sh = .60 + .62 * np.clip(nl, 0, 1.2)
     # sombra proyectada con la altura real, y oclusión
@@ -44,7 +44,7 @@ def ilumina(im, a, hz, am, fon, tipo, ps=.05):
     for i in range(1, 13): t = i * .026; dx, dy = 7.6 * i, 5.4 * i; f = np.clip((corre(H, dx, dy) - t) / .05, 0, 1); s = np.maximum(s, f * (1 - .035 * i)); o = np.maximum(o, np.clip((corre(H, dx, dy) - H - t - .02) / .06, 0, 1))
     s = ga(s, 5); o = ga(o, 4) * am; ao = np.clip(ga(am, 17) * 1.25, 0, 1) * (1 - am) + .5 * am * 0; cs = np.array(q['som'], f32)
     r = 5.; b = ga(am, r); bi = np.clip(am * (1 - corre(b, r * 1.0, r * 1.25)) * 1.9 - .42, 0, 1) * (1 - .8 * o); bo = np.clip(am * (1 - corre(b, -r * 1.1, -r * .5)) * 1.8 - .5, 0, 1)
-    U = lambda x: tam(x, W0, H0)[..., None]; im = np.clip(im + (im - ga(im, 1.8)) * .55, 0, 1); tin = np.clip((im.max(2, keepdims=True) - .10) * 3.2, 0, 1); key = np.array(q['key'], f32); P = np.clip(im * U(sh) * key * (1 - U(o) * .42 * (1 - cs)) + (U(bi) * np.array(q['rim'], f32) * .46 + U(bo) * np.array((.42, .60, 1.), f32) * .16) * tin, 0, 1.6); y, x = np.mgrid[0:HM, 0:WM].astype(f32); gr = 1.05 - .16 * (x / WM) - .10 * (y / HM); so = 1 - (1 - cs) * U(np.clip(s, 0, 1)) * .74; B = fon * (1 + ps * pasto(fon)[..., None]) * U(gr) * key * so * (1 - .40 * U(ao)); return P, np.clip(B, 0, 1.6), dict(s=s, bi=bi)
+    U = lambda x: tam(x, W0, H0)[..., None]; im = np.clip(im + (im - ga(im, 1.8)) * .55, 0, 1); tin = np.clip((im.max(2, keepdims=True) - .10) * 3.2, 0, 1); key = np.array(q['key'], f32); P = np.clip(im * U(sh) * key * (1 - U(o) * .42 * (1 - cs)) + bor * (U(bi) * np.array(q['rim'], f32) * .46 + U(bo) * np.array((.42, .60, 1.), f32) * .16) * tin, 0, 1.6); y, x = np.mgrid[0:HM, 0:WM].astype(f32); gr = 1.05 - .16 * (x / WM) - .10 * (y / HM); so = 1 - (1 - cs) * U(np.clip(s, 0, 1)) * .74; B = fon * (1 + ps * pasto(fon)[..., None]) * U(gr) * key * so * (1 - .40 * U(ao)); return P, np.clip(B, 0, 1.6), dict(s=s, bi=bi)
 # ------------------------------------------------------------ recorte fino: la profundidad dice DÓNDE hay un personaje; el color y el contorno negro dicen EXACTAMENTE hasta dónde llega
 def fino(im, z, c, esc, um=.06, z0=None):
     """z0: profundidad de ESTE cuadro (semillas del recorte); z: la promediada en el tiempo (altura)"""

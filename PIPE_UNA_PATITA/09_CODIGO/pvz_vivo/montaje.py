@@ -52,7 +52,8 @@ def capas(p, t):
     if k in _c: return _c[k]
     if f < 0: im, a, hz, fo = portada(t); am = tam(a, WM, HM, cv2.INTER_AREA); c, e = np.zeros(7, f32), 1.
     else: im, z = leer(f); c, e = constantes(p, t); c = c.copy(); d = suelo(z); c[0] += np.clip(np.median((BS @ d - BS @ c)), -.35 * e, .35 * e); z0, z = z, zmed(f, p, z); a, hz, am = (None if re else fino(im, z, c, e, .06, z0)) or separa(im, z, c, e, p.get('um', .07)); fo = im if re else limpia(im, a)
-    P, B, X = ilumina(im, a, hz, am, fo, p['tipo']); hz = np.minimum(hz, .75)
+    if 0 <= f <= p.get('liso', -1): a, hz, am, fo = a * 0, hz * 0, am * 0, im  # fondo solo, sin personaje: plano
+    P, B, X = ilumina(im, a, hz, am, fo, p['tipo'], bor=.22 if re else 1.); hz = np.minimum(hz, .75)
     ero = cv2.erode(am, np.ones((9, 9))) + am * 1e-3; w1, w2 = ga(ero, 7), ga(ero, 26); h1, h2 = ga(hz * ero, 7) / (w1 + 1e-5), ga(hz * ero, 26) / (w2 + 1e-5); k1 = np.clip(w1 * 14, 0, 1); hh = (h1 * k1 + h2 * (1 - k1)) * np.clip(w2 * 60, 0, 1); me = tam(im, 24, 43, cv2.INTER_AREA); acc = me.reshape(-1, 3); acc = acc[np.argsort(-(acc.max(1) - acc.min(1)) * acc.max(1))[:260]].mean(0); acc = acc / max(acc.max(), .2)
     n, lab, st, _ = cv2.connectedComponentsWithStats((tam(am, WM // 4, HM // 4, cv2.INTER_AREA) > .5).astype(np.uint8)); toca = np.zeros(n, f32); [toca.__setitem__(i, 1.) for i in range(1, n) if st[i][0] <= 1 or st[i][1] <= 1 or st[i][0] + st[i][2] >= WM // 4 - 1 or st[i][1] + st[i][3] >= HM // 4 - 1]; lib = 1 - cv2.dilate(toca[lab], np.ones((3, 3)))
     hb = None
@@ -119,7 +120,7 @@ def pipe(c, im, x, y, h, tipo, ex, sombra):
     k = h / 1180; pad = 60; X0, Y0 = int(x - BX * k) - pad, int(y - BY * k) - pad; WW, HH = int(1240 * k) + 2 * pad, int(1400 * k) + 2 * pad; q = im
     if k < .6: q = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); e = 1.
     else: e = k
-    A = np.clip(cv2.warpAffine(q, np.array([[e, 0, x - BX * k - X0], [0, e, y - BY * k - Y0]], f32), (WW, HH), flags=cv2.INTER_LINEAR), 0, 1); a = A[..., 3]; rgb = A[..., :3]; r = max(2, 13 * k / .55); b = ga(a, r); iz, de, br = LP[tipo]; bi = np.clip(a * (1 - corre(b, r, r * .9)) * 1.7 - .30, 0, 1)[..., None]; bd = np.clip(a * (1 - corre(b, -r * 1.1, -r * .2)) * 1.7 - .30, 0, 1)[..., None]; gr = np.linspace(1.05, .84, HH, dtype=f32)[:, None, None] * br; rgb = rgb * gr; rgb = rgb + (np.array(iz, f32) / 255 - rgb * .35) * bi * .62 + (np.array(de, f32) / 255 - rgb * .35) * bd * .34
+    A = np.clip(cv2.warpAffine(q, np.array([[e, 0, x - BX * k - X0], [0, e, y - BY * k - Y0]], f32), (WW, HH), flags=cv2.INTER_LINEAR), 0, 1); a = A[..., 3]; rgb = A[..., :3]; r = max(2, 13 * k / .55); b = ga(a, r); iz, de, br = LP[tipo]; bi = np.clip(a * (1 - corre(b, r, r * .9)) * 1.7 - .30, 0, 1)[..., None]; bd = np.clip(a * (1 - corre(b, -r * 1.1, -r * .2)) * 1.7 - .30, 0, 1)[..., None]; tin = np.clip((rgb.max(2, keepdims=True) - .13) * 3.4, .07, 1); bi = bi * tin; bd = bd * tin; gr = np.linspace(1.05, .84, HH, dtype=f32)[:, None, None] * br; rgb = rgb * gr; rgb = rgb + (np.array(iz, f32) / 255 - rgb * .35) * bi * .62 + (np.array(de, f32) / 255 - rgb * .35) * bd * .34
     if ex[0] > .003: rgb = rgb + (ex[1] * a[..., None] - rgb * .3) * min(.8, ex[0]) * (.22 + .78 * np.maximum(bd, bi))
     x1, y1, x2, y2 = max(0, X0), max(0, Y0), min(W, X0 + WW), min(H, Y0 + HH)
     if x2 <= x1 or y2 <= y1: return
@@ -196,7 +197,11 @@ def cuadro(f):
     # sombra y cuerpo del marco
     m = relleno(po, GR, 0.); c *= 1 - np.clip(ga(corre(m, 46, 40), 34) * .62 + ga(corre(m, 14, 12), 10) * .25, 0, .8)[..., None]; c += (ga(tam(m, W // 8, H // 8, cv2.INTER_AREA), 6) @ np.eye(H and W // 8, dtype=f32) if 0 else tam(ga(tam(m, W // 8, H // 8, cv2.INTER_AREA), 7), W, H))[..., None] * acc * (.085 + .30 * ex[0])
     if not po.frente(): pass
-    for i in range(9, -1, -1): mm = relleno(po, GR, -.062 * i / 9)[..., None]; k = i / 9; co = lerp(np.array([.10, .12, .17], f32), acc * .20 + .03, .5) * (1.5 - k) + (acc * .55 if i == 0 else 0); c = c * (1 - mm) + co * mm
+    T_ = np.ones((H, W), f32); G_ = np.zeros((H, W), f32)  # canto del marco: diez capas, de adelante hacia atrás
+    for i in range(10):
+        mm = relleno(po, GR, -.062 * i / 9) * T_; G_ += mm * (1.5 - i / 9); T_ -= mm
+        if i == 0: m0 = mm.copy()
+    c = c * T_[..., None] + G_[..., None] * lerp(np.array([.10, .12, .17], f32), acc * .20 + .03, .5) + m0[..., None] * acc * .55
     HM_ = H3(po); wp = lambda a, b=0: cv2.warpPerspective(a, HM_, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=b); mv = wp(MV)[..., None]; mb = wp(MB)[..., None]; B, P, al, li, dz = proyecta(L, po, zoom(p, t)); B = B + ry * .34 * (1 - B * .5); aco = wp(ACO)[..., None]; hal = wp(HAL)[..., None]; som = np.clip(corre(1 - mv[..., 0], 26, 24), 0, 1); som = ga(som, 13)[..., None]
     if ex[0] > .01: B = B * (1 + .55 * ex[0]) + ex[1] * ex[0] * .12; P = P * (1 + .45 * ex[0])
     ni = cv2.remap(NI, ((GX * .30 + t * 9 - po.yaw * 120) % 511).astype(f32), ((GY * .42 + t * 3) % 511).astype(f32), cv2.INTER_LINEAR); ni = amp(np.clip(ni - .42, 0, 1) * 1.5 * np.clip(1.15 - GY / H * 1.15, .06, 1))[..., None]; B = B + (np.array(q['ray'], f32) * .55 - B) * ni * (.26 if tipo != 'dia' else .10)

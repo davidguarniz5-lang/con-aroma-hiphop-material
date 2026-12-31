@@ -8,7 +8,7 @@ ini = lambda k, d=.17: L[k]['t'] - d
 fin = round(L['k12']['e'] + 1.7, 3); DE, IZ, CE = [.735, 1800, 640], [.245, 1800, 620], [.50, 1815, 800]
 Q = [  # id, entra, anclas (segundo del video -> segundo del original), luz, transición, cámara, zoom dentro de la imagen, Pipe, extras
  ('s1', 0, [[0, 0]], 'cian', 'abre', dict(yaw=[-7, 7], pit=[2.5, -2], s=[.88, .92]), (0, -.35, 1, 1.05), [.50, 1815, 860], {}),
- ('s2', ini('k2'), [[ini('k2'), 2.435], [P('k2', 'zombis') - .05, 2.47], [P('k2', 'zombis') + .22, 2.56], [P('k2', 'inteligentes') + .15, 2.74], [P('k2', 'mirenlos'), 3.75]], 'cian', 'giro', dict(yaw=[9, -5], pit=[2, -2], s=[.86, .90]), (0, -.30, 1.0, 1.03), [.185, 1800, 560], dict(paso=1)),
+ ('s2', ini('k2'), [[ini('k2'), 2.4334], [P('k2', 'zombis') - .05, 2.4334], [P('k2', 'zombis') + .22, 2.56], [P('k2', 'inteligentes') + .15, 2.74], [P('k2', 'mirenlos'), 3.75]], 'cian', 'giro', dict(yaw=[9, -5], pit=[2, -2], s=[.86, .90]), (0, -.30, 1.0, 1.03), [.185, 1800, 560], dict(paso=1, liso=146)),
  ('s3', P('k2', 'mirenlos') - .14, [[P('k2', 'mirenlos') - .14, 4.02], [ini('k3'), 7.2]], 'dia', 'tunel', dict(yaw=[-8, 6], pit=[-4, 3], s=[.88, .93]), (0, 0, 1, 1.05), DE, dict(modo='relieve', hr=.6)),
  ('s4', ini('k3'), [[ini('k3'), 7.35], [P('k3', 'estos') - .14, 8.8]], 'dia', 'latigo', dict(yaw=[8, -3], pit=[2, 0], s=[.88, .92]), (.10, -.12, 1.0, 1.10), IZ, dict(dir=1)),
  ('s5', P('k3', 'estos') - .14, [[P('k3', 'estos') - .14, 8.94], [P('k3', 'y') - .12, 10.46]], 'dia', 'latigo', dict(yaw=[-8, 4], pit=[0, 2], s=[.88, .92]), (.05, -.20, 1.0, 1.08), IZ, dict(dir=1)),
