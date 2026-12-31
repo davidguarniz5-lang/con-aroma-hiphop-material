@@ -52,6 +52,8 @@ def capas(p, t):
     if k in _c: return _c[k]
     if f < 0: im, a, hz, fo = portada(t); am = tam(a, WM, HM, cv2.INTER_AREA); c, e = np.zeros(7, f32), 1.
     else: im, z = leer(f); c, e = constantes(p, t); c = c.copy(); d = suelo(z); c[0] += np.clip(np.median((BS @ d - BS @ c)), -.35 * e, .35 * e); z0, z = z, zmed(f, p, z); a, hz, am = (None if re else fino(im, z, c, e, .06, z0)) or separa(im, z, c, e, p.get('um', .07)); fo = im if re else limpia(im, a)
+    if p.get('muro'):  # pared morada y azul: solo tiene volumen lo que NO es de ese color (tierra, casco, pico)
+        q = (ga(im[..., 1], 1.5) > .62 * ga(im[..., 2], 1.5)) & (im.max(2) > .12); q = cv2.morphologyEx(q.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); q = ga(cv2.dilate(cv2.morphologyEx(q, cv2.MORPH_CLOSE, np.ones((21, 21), np.uint8)), np.ones((9, 9), np.uint8)).astype(f32), 4); a = np.maximum(a, .9) * q; am = tam(a, WM, HM, cv2.INTER_AREA); hz = np.maximum(hz, .10) * (am > .02)
     if 0 <= f <= p.get('liso', -1): a, hz, am, fo = a * 0, hz * 0, am * 0, im  # fondo solo, sin personaje: plano
     P, B, X = ilumina(im, a, hz, am, fo, p['tipo'], bor=.22 if re else 1.); hz = np.minimum(hz, .75)
     ero = cv2.erode(am, np.ones((9, 9))) + am * 1e-3; w1, w2 = ga(ero, 7), ga(ero, 26); h1, h2 = ga(hz * ero, 7) / (w1 + 1e-5), ga(hz * ero, 26) / (w2 + 1e-5); k1 = np.clip(w1 * 14, 0, 1); hh = (h1 * k1 + h2 * (1 - k1)) * np.clip(w2 * 60, 0, 1); me = tam(im, 24, 43, cv2.INTER_AREA); acc = me.reshape(-1, 3); acc = acc[np.argsort(-(acc.max(1) - acc.min(1)) * acc.max(1))[:260]].mean(0); acc = acc / max(acc.max(), .2)
