@@ -1,5 +1,5 @@
 """Música y sonido ORIGINALES de «Plantas contra Zombis, si tuviera sentido»: travesura de jardín en Do menor (pizzicato, marimba, clarinete y percusión de madera).
-No usa ni imita las melodías del juego. Cada tramo encaja en compases enteros entre dos momentos del video. uso: partitura_pvz_vivo.py <datos> <salida>"""
+No usa ni imita las melodías del juego. Cada tramo encaja en compases enteros entre dos momentos del video. uso: partitura_pvz_vivo.py <datos> <salida> [carpeta de canciones: reemplazan la musica original]"""
 import sys, os; sys.path.insert(0, sys.argv[0].rsplit('/', 1)[0] if '/' in sys.argv[0] else '.')
 from efectos import *; import math
 bus['bajo'] = np.zeros((N, 2)); M = put; kt = lambda d: np.arange(int(d * SR)) / SR; Z = {p['id']: p['t0'] for p in c.planos}; W = c.w; B = [q[0] for q in c.bums]; at = lambda n, s: next(a[0] + (b[0] - a[0]) * (s - a[1]) / (b[1] - a[1]) for p in c.planos if p['id'] == n for a, b in zip(p['src'], p['src'][1:]) if a[1] <= s <= b[1])
@@ -54,7 +54,9 @@ def titular(q):
     elif e == 'brota': piedra(t, .5, .3); GG(t + .24, golpe(76, .16, .3), .3)
 def recorrido(a, b, n=9, w=1500, g=.055): [X(a + (b - a) * i / n, madera(w + 40 * i, .7), g * 2, .7 - 1.4 * i / n) for i in range(n)]
 def salto(t, g=.26): X(t, pop(260, 700, .16), g)
-def brillo(t, g=.08, b=84): [X(t + .035 * i, campana(b + m, .9, .9), g, -.5 + .2 * i) for i, m in enumerate((0, 3, 7, 12, 15))]
+CAN = sys.argv[3] if len(sys.argv) > 3 else None
+if CAN: marimba = lambda m, v=1, d=.7: np.zeros(int(d * SR))   # sin notas afinadas encima de las canciones
+def brillo(t, g=.08, b=84): CAN or [X(t + .035 * i, campana(b + m, .9, .9), g, -.5 + .2 * i) for i, m in enumerate((0, 3, 7, 12, 15))]
 def letrero(t): X(t - .08, soplo(.13, 500, 3000, .5, 1.6), .16); GG(t, golpe(96, .16, .35), .45)
 brillo(.10, .08); [letrero(q) for q in (.05, c.si[0], c.tuviera[0], c.sentido[0])]; [titular(q) for q in c.titulos]; brillo(W['k2']['inteligentes'], .06)
 X(W['k2']['mirenlos'] - .02, campana(91, .5, 1), .07); X(W['k2']['mirenlos'] + .42, soplo(.30, 900, 2400, .4, 1.5), .10, .3); X(W['k2']['tontos'], soplo(.20, 3800, 700, .5, 1.8), .30); X(W['k2']['tontos'] + .02, filt(rn(int(.2 * SR)), 'band', [900, 4200]) * np.exp(-kt(.2) / .06), .16)
@@ -86,5 +88,10 @@ subgrave(Z['s20'], Z['s21'], .5, 41); X(at('s21', 47.95), pop(300, 900, .14), .3
 crece(B[3] - .02, 1.3, .45); estalla(B[3], 1.35, 36); GG(B[3] + .06, golpe(32, 1.6, .1), 1.2); trueno(B[3] + .10, .75, 2.4); X(B[3], plato(1, 2.2), .34); [moneda(B[3] + .55 + .17 * i, .06, -.4 + .2 * i) for i in range(5)]
 [(X(at('s24', 55.10) + .085 * i, madera(430 + 60 * i, 1), .34, -.4 + .2 * i), GG(at('s24', 55.10) + .085 * i, golpe(120, .1, .4), .25)) for i in range(5)]
 [salto(q, .24) for q in (W['k1']['soy'], W['k3']['prohibidos'], W['k4']['vuelan'], W['k5']['estan'], W['k7']['sabotaje'], W['k10']['petaseta'], W['k12']['chao'], c.fin - 1.9)]; brillo(W['k12']['siganme'], .08, 87)
+if CAN:
+    for k in ('piano', 'cuerdas', 'guit', 'perc', 'bajo', 'tromp'): bus[k][:] = 0
+    bus['cancion'] = np.zeros((N, 2)); G = [(0, 'menu'), (Z['s4'], 'mini'), (Z['s11'], 'noche'), (Z['s12'], 'zen'), (Z['s15'], 'mini'), (Z['s20'], 'niebla'), (Z['s24'], 'menu'), (c.fin, '')]; pos = {}
+    for (a, n), (b, _) in zip(G, G[1:]):   # cada cancion sigue donde iba; fundido de .4 s en el cambio de escena
+        x = sf.read(f'{CAN}/{n}.wav')[0]; L = int((b - a + .4) * SR); o = pos.get(n, 0); x = x[o:o + L].copy(); pos[n] = o + L; k = int(.4 * SR); x /= np.sqrt((x ** 2).mean()); a and np.multiply(x[:k], np.linspace(0, 1, k)[:, None] ** .5, x[:k]); x[-k:] *= np.linspace(1, 0, k)[:, None] ** .5; i = int(a * SR); x = x[:N - i]; bus['cancion'][i:i + len(x)] += x
 from mezcla_voz import *
 mezclar([(0, 0), (Z['s2'], -.5), (B[0], 0), (Z['s20'], -1), (Z['s22'], 1), (B[3] - .1, 2), (B[3], -6), (z, 0), (z + .4, .5), (c.fin, 1)], dict(piano=-27.5, guit=-26.5, perc=-26.5, bajo=-26.5, tromp=-31.5, cuerdas=-31.5, det=-28, amb=-36), bajada=7, cola=.5, golpes=-6.5)
