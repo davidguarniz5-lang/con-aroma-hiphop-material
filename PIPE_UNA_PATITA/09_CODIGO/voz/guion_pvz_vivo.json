@@ -3,63 +3,72 @@
   [
    "k1",
    "¡Plantas contra Zombis! | Si tuviera sentido... | Soy Pipe, | ¡y vengo a explicarlo!",
-   0.25
+   0.2
   ],
   [
    "k2",
    "Primero: | zombis inteligentes. | Mírenlos bien: | los zombis no son | para nada tontos.",
-   0.35
+   0.26
   ],
   [
    "k3",
    "Este sabe manejar. | Estos hacen deporte. | Y estos... | ¡sacan los prohibidos!",
-   0.28
+   0.2
   ],
   [
    "k4",
    "Pueden subir escaleras, | y hasta vuelan. | ¡Y este cava túneles!",
-   0.28
+   0.2
   ],
   [
    "k5",
    "Entonces, | si son tan inteligentes, | ¿por qué cruzan el patio? | ¡Están viendo un ejército | de plantas armadas! | Sin miedo a morir.",
-   0.32
+   0.24
   ],
   [
    "k6",
    "¿Y qué pasaría si un día, | un zombi amanece | más cabezón de lo normal... | y camina por la orillita, | donde no hay | ni una planta?",
-   0.34
+   0.24
   ],
   [
    "k7",
    "Segundo: | sabotaje entre plantas.",
-   0.5
+   0.36
   ],
   [
    "k8",
    "Nos acostumbramos a ver | que, cuando disparan, | el proyectil | no les hace nada. | ¡Aunque se ve clarito | que les pega en la nuca | a sus compañeras!",
-   0.3
+   0.22
   ],
   [
    "k9",
    "Igual con las explosiones: | vuelan media horda | de zombis... | y a ellas, | ¡ni cosquillas les hacen!",
-   0.35
+   0.24
   ],
   [
    "k10",
    "Y aquí es cuando entra | la Petaseta. | La única que sí | tiene lógica.",
-   0.45
+   0.34
   ],
   [
    "k11",
    "Porque no importa | si eres aliado o enemigo: | si te paras | donde ella está... | simplemente, | ¡te despedaza!",
-   0.3
+   0.22
   ],
   [
    "k12",
    "¡Chao! | Y síganme, | que esto | apenas comienza.",
-   1.45
+   1.05
   ]
  ],
- "final": 1.7
+ "final": 1.55,
+ "pausas": {
+  ",": 0.15,
+  ".": 0.25,
+  ":": 0.2,
+  "…": 0.3,
+  "?": 0.24,
+  "!": 0.24,
+  "": 0.09
+ }
 }

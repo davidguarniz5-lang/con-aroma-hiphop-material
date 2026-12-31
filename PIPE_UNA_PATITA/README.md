@@ -36,9 +36,9 @@ python 09_CODIGO/audio/partitura_squishy.py <datos> <salida>   # música y efect
 python 09_CODIGO/squishy/montaje.py <datos>/ <cuadros>/ <pipe>/ <fuente> <salida> 0 1350   # Pipe nítido sobre el 3D, brillo y subtítulos
 python 09_CODIGO/pvz_vivo/tiempos.py <datos>/   # «PvZ si tuviera sentido»: qué toma original va con cada palabra
 python 09_CODIGO/pvz_vivo/material.py <video> <modelo.pth> <material>/ <datos>/cuadros.txt 0/2   # nitidez y profundidad de cada fotograma original
-ACT=09_CODIGO/pvz_vivo node 09_CODIGO/squishy/pipe_render.cjs <datos> <pipe> 0-2027   # actuación de Pipe en 2D
+ACT=09_CODIGO/pvz_vivo node 09_CODIGO/squishy/pipe_render.cjs <datos> <pipe> 0-1817   # actuación de Pipe en 2D
 python 09_CODIGO/audio/partitura_pvz_vivo.py <datos> <salida>   # música y efectos originales
-python 09_CODIGO/pvz_vivo/montaje.py <datos>/ <material>/ <pipe>/ <fuente> <salida> 0 2027   # marco 3D, luz, sombras, transiciones y subtítulos
+python 09_CODIGO/pvz_vivo/montaje.py <datos>/ <material>/ <pipe>/ <fuente> <salida> 0 1817   # pantalla completa 2.5D, luz, títulos (graficos.py), transiciones y subtítulos
 python 09_CODIGO/voz/hablar.py "Texto" salida.wav          # voz de PIPE
 node 09_CODIGO/kit/kit.cjs .                               # láminas y plantillas
 node 09_CODIGO/kit/herramienta.cjs 07_GRAFICOS/AVANCE_DE_PIPE.html

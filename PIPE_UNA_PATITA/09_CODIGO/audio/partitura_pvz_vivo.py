@@ -35,19 +35,39 @@ def remate(t, ns, v=1): [M('guit', t, pizz(m, 1), .9 * v) for m in ns]; [M('pian
 # --- música
 remate(.02, (48, 60, 63, 67)); tramo(.02, c.si[0], [Cm, Ab], 2, 'ambos', 1.7); tramo(c.si[0], c.soy - .02, [G7], 0, None, 1.5); remate(c.soy, (48, 63, 67, 72)); tramo(c.soy, Z['s2'], [Cm, G7], 2, 'marimba', 1.12)
 tramo(Z['s2'], Z['s4'], PA, 1, 'clar'); tramo(Z['s4'], Z['s6'], PA, 2, 'marimba', 1.47); tramo(Z['s6'], Z['s7'], [Cm, Bb], 2, 'marimba', 1.35, 0, 1); tramo(Z['s7'], Z['s9'], [Ab, G7], 2, 'ambos', 1.4, 2); tramo(Z['s9'], Z['s10'], [Cm], 0, None, 2.0)
-tramo(Z['s10'], Z['s11'], PB, 2, 'ambos', 2.05); dron(Z['s11'], Z['s12'], [48, 55, 60, 63], .55, .5); tramo(Z['s11'], Z['s12'], [Cm, Ab], 0, None, 1.64); tramo(Z['s12'], Z['s13'], [Eb], 1, 'marimba', 2.2); tramo(Z['s13'], Z['s14'], [Fm, G7], 0, 'marimba', 1.5, 2)
+tramo(Z['s10'], Z['s11'], PB, 2, 'ambos', 2.05); dron(Z['s11'], Z['s12'], [48, 55, 60, 63], .36, .5); tramo(Z['s11'], Z['s12'], [Cm, Ab], 0, None, 1.64); tramo(Z['s12'], Z['s13'], [Eb], 1, 'marimba', 2.2); tramo(Z['s13'], Z['s14'], [Fm, G7], 0, 'marimba', 1.5, 2)
 tramo(Z['s14'], Z['s15'], [Ab, G7], 1, 'clar', 1.22, 2); tramo(Z['s15'], Z['s17'], PA, 1, 'marimba', 1.84); tramo(Z['s17'], B[0] - .10, [Cm], 0, None, 1.2); tramo(Z['s18'], B[1] - .05, [Fm], 1, None, .8); tramo(B[1] + .30, B[2] - .06, [G7], 0, None, 1.3); tramo(B[2] + .25, Z['s20'], [Cm], 2, 'marimba', 1.5)
 dron(Z['s20'], B[3] - .10, [36, 43, 48, 51], .8, .8); tramo(Z['s20'], Z['s21'], [Cm], 0, None, 2.4); tramo(Z['s21'], Z['s22'], [Ab, Fm], 1, 'clar', 2.26, 1); agudo(Z['s22'], B[3] - .05, 79, .5); agudo(Z['s22'], B[3] - .05, 80, .4); t = Z['s22']; q = .34
 while t < B[3] - .12: u = (t - Z['s22']) / (B[3] - Z['s22']); M('perc', t, bombo(.5 + .4 * u), .8); M('guit', t, pizz(48 + int(u * 7), 1), .6); t += q; q = max(.10, q * .93)
 z = Z['s24']; tramo(z + .10, c.fin - 1.35, [Cm, G7], 2, 'ambos', 1.6); e = c.fin - 1.35; remate(e, (36, 48, 60, 63, 67), 1.1); [M('piano', e + .13 * i, marimba(m, 1), .8, -.3 + .2 * i) for i, m in enumerate((79, 82, 84, 91))]
 # --- sonidos: cada uno responde a algo que se ve
+def hojas(t, g): k = kt(.42); X(t, filt(rn(len(k)), 'band', [1800, 8200]) * (.35 + .65 * np.abs(np.sin(pi2 * 11 * k + 2 * np.sin(pi2 * 3 * k)))) * np.hanning(len(k)), g)
+def metal(): k = kt(.45); return sum(np.sin(pi2 * w * k) * a for w, a in ((2380, 1), (3710, .6), (5240, .35))) * np.exp(-k / .10) * np.minimum(1, k / .004)
+def titular(q):
+    """el sonido de cada título según cómo entra"""
+    t, e, n = q[2], q[8], len(q[1])
+    if e == 'golpe': letrero(t + .13); X(t + .13, filt(rn(int(.1 * SR)), 'band', [200, 1800]) * np.exp(-kt(.1) / .02), .26)
+    elif e in ('salta', 'baila', 'cosquilla', 'escalera'): [X(t + .045 * i, marimba(72 + (0, 3, 7, 10, 12, 15, 19, 22, 24, 27, 31, 34, 36, 39)[i], .8, .3), .11, -.4 + .8 * i / n) for i in range(min(n, 14))]; e == 'escalera' and [X(t + .045 * i, madera(520 + 70 * i, .7), .14, .2) for i in range(n)]
+    elif e == 'cae': [GG(t + .05 * i + .16, golpe(118 + 6 * i, .10, .4), .16, -.3 + .6 * i / n) for i in range(n)]
+    elif e == 'desliza': X(t - .02, soplo(.36, 700, 5200, .5, 1.6), .24, -.3); GG(t + .30, golpe(100, .12, .35), .24)
+    elif e in ('flota', 'crece'): k = kt(.5); X(t, np.sin(pi2 * np.cumsum((300 if e == 'crece' else 420) + 420 * (k / .5) ** 2 + 22 * np.sin(pi2 * 8 * k)) / SR) * np.hanning(len(k)), .11)
+    elif e == 'brota': piedra(t, .5, .3); GG(t + .24, golpe(76, .16, .3), .3)
+def recorrido(a, b, n=9, w=1500, g=.055): [X(a + (b - a) * i / n, madera(w + 40 * i, .7), g * 2, .7 - 1.4 * i / n) for i in range(n)]
 def salto(t, g=.26): X(t, pop(260, 700, .16), g)
 def brillo(t, g=.08, b=84): [X(t + .035 * i, campana(b + m, .9, .9), g, -.5 + .2 * i) for i, m in enumerate((0, 3, 7, 12, 15))]
 def letrero(t): X(t - .08, soplo(.13, 500, 3000, .5, 1.6), .16); GG(t, golpe(96, .16, .35), .45)
-brillo(.10, .08); [letrero(q) for q in (.05, c.si[0], c.tuviera[0], c.sentido[0])]; [letrero(r[3]) for r in c.rotulos]; letrero(at('s2', 2.62)); brillo(at('s2', 2.70), .06)
+brillo(.10, .08); [letrero(q) for q in (.05, c.si[0], c.tuviera[0], c.sentido[0])]; [titular(q) for q in c.titulos]; brillo(W['k2']['inteligentes'], .06)
+X(W['k2']['mirenlos'] - .02, campana(91, .5, 1), .07); X(W['k2']['mirenlos'] + .42, soplo(.30, 900, 2400, .4, 1.5), .10, .3); X(W['k2']['tontos'], soplo(.20, 3800, 700, .5, 1.8), .30); X(W['k2']['tontos'] + .02, filt(rn(int(.2 * SR)), 'band', [900, 4200]) * np.exp(-kt(.2) / .06), .16)
+recorrido(W['k5']['cruzan'] - .10, W['k5']['cruzan'] + .85); recorrido(W['k6']['orillita'] - .22, W['k6']['orillita'] + .78, 9, 1250); recorrido(W['k8']['pega'] - .50, W['k8']['pega'] - .04, 6, 1700)
+[X(B[0] - q, madera(900 + 260 * i, 1), .20) for i, q in enumerate((.92, .62, .36, .18, .08))]; X(W['k10']['petaseta'], campana(60, 1.2, 1), .10); brillo(W['k10']['logica'], .06)
 for p in c.planos[1:]:
     a = p['t0']
-    if p['ent'] == 'giro': X(a - .20, soplo(.55, 260, 3400, .6, 1.5), .42); GG(a + .30, golpe(70, .22, .30), .42); X(a + .30, madera(520, .8), .30)
+    if p['ent'] == 'pasto': hojas(a - .30, .34); hojas(a + .02, .26); GG(a + .02, golpe(74, .2, .25), .30)
+    elif p['ent'] in ('sube', 'baja'): u = p['ent'] == 'sube'; X(a - .15, soplo(.38, 500 if u else 4200, 4200 if u else 500, .6, 1.6), .38); GG(a + .22, golpe(90, .15, .3), .26)
+    elif p['ent'] == 'barrido': X(a - .10, soplo(.36, 1200, 7000, .5, 1.9), .34, -.2); X(a + .02, metal(), .10, .2)
+    elif p['ent'] == 'iris': k = kt(.36); X(a - .03, np.sin(pi2 * np.cumsum(240 + 520 * (k / .36) ** .6) / SR) * np.exp(-k / .11), .16); X(a - .02, soplo(.34, 600, 3600, .5, 1.6), .20)
+    elif p['ent'] in ('amanece', 'anochece'): X(a - .16, soplo(.62, 400, 2600, .5, 1.3), .16); brillo(a + .06, .055, 84 if p['ent'] == 'amanece' else 75)
+    elif p['ent'] == 'destello': X(a - .02, plato(.5, .7), .20)
     elif p['ent'] == 'latigo': X(a - .15, soplo(.34, 700, 5200, .6, 1.7), .40, .3 * p.get('dir', 1)); GG(a + .24, golpe(84, .16, .3), .28)
     elif p['ent'] == 'tunel': X(a - .30, riser(.32, 1), .34); GG(a, golpe(50, .5, .15), .60); X(a, soplo(.5, 3600, 300, .6, 1.4), .30)
     elif p['id'] != 's23': brillo(a, .07); X(a - .05, soplo(.4, 900, 4600, .5, 1.8), .18)
@@ -55,7 +75,7 @@ zumba(Z['s4'], Z['s5'], .10, 62); zumba(Z['s4'], Z['s5'], .05, 124); [GG(Z['s5']
 [X(q, madera(620 + 90 * i, 1), .22, .2) for i, q in enumerate((at('s7', 12.55), at('s7', 12.75), at('s7', 12.95), at('s7', 13.12), at('s7', 13.28)))]
 k = kt(.55); X(Z['s8'] + .15, np.sin(pi2 * np.cumsum(520 + 380 * k / .55 + 30 * np.sin(pi2 * 9 * k)) / SR) * np.hanning(len(k)), .10); aire(Z['s8'] + .1, .9, .16, 500, 1500)
 piedra(Z['s9'] + .25, 1.5, .55); [X(Z['s9'] + .3 + .24 * i, filt(rn(int(.12 * SR)), 'band', [250, 1500]) * np.exp(-kt(.12) / .03), .5, (-1) ** i * .3) for i in range(6)]
-grillos(Z['s11'], Z['s12'], .34); pajaro(Z['s12'] + .1, .20, .4); pajaro(Z['s13'] + .3, .14, -.4, 2900); brisa(Z['s10'], Z['s11'], .22); grillos(Z['s18'], Z['s21'], .16); grillos(Z['s22'], B[3], .22); brisa(Z['s13'], Z['s14'], .2)
+grillos(Z['s11'], Z['s12'], .20); pajaro(Z['s12'] + .1, .20, .4); pajaro(Z['s13'] + .3, .14, -.4, 2900); brisa(Z['s10'], Z['s11'], .22); grillos(Z['s18'], Z['s21'], .16); grillos(Z['s22'], B[3], .22); brisa(Z['s13'], Z['s14'], .2)
 def disparo(t, g=.22): X(t, pop(190, 420, .09), g, -.4)
 def choca(t, g=.3): X(t, pop(520, 150, .10), g, .2); X(t, filt(rn(int(.07 * SR)), 'band', [500, 2600]) * np.exp(-kt(.07) / .014), g, .2)
 [disparo(Z['s10'] + .3 + .27 * i, .13) for i in range(20)]; [disparo(Z['s15'] + .3 + .4 * i, .2) for i in range(5)]; disparo(at('s16', 35.6)); choca(at('s16', 36.05)); disparo(at('s16', 37.3)); choca(at('s16', 37.6), .42); choca(W['k8']['pega'] + .02, .3); choca(W['k8']['nuca'] + .02, .34)
