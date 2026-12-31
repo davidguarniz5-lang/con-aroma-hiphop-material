@@ -1,0 +1,6 @@
+{"guion": [
+["s1", "¡Plantas contra | Zombis esconde | diez secretos | que casi nadie | conoce!", 0.05],
+["s2", "Soy Pípe, | y esta noche | me metí en | el patio, | al lado de | la piscina, | para contártelos | todos.", 0.08],
+["s3", "¡Y ojo con | el último, | porque es | personal! | ¿Listo?", 0.10],
+["s4", "Secreto número uno: | ¡los malos... | no eran zombis!", 0.38]
+], "final": 0.70, "pausas": {",": 0.13, ".": 0.24, "!": 0.24, "?": 0.52, ":": 0.20, "…": 0.34, "": 0.07}}

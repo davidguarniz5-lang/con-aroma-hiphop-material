@@ -1,0 +1,169 @@
+{
+"guion": [
+[
+"s1",
+"¡Plantas contra | Zombis esconde | diez secretos | que casi nadie | conoce!",
+0.36
+],
+[
+"s2",
+"Soy Pípe, | y esta noche | me metí en | el patio, | al lado de | la piscina, | para contártelos | todos.",
+0.08
+],
+[
+"s3",
+"¡Y ojo con | el último, | porque es | personal! | ¿Listo?",
+0.1
+],
+[
+"s4",
+"Secreto número uno: | ¡los malos... | no eran zombis!",
+0.38
+],
+[
+"a5",
+"¡Eran extraterrestres! | Venían de | otro juego, | uno de peces, | del mismo creador: | Yorch Fan.",
+0.12
+],
+[
+"a6",
+"Se cansaron | de comer pescado... | ¡y ahora querían | ensalada!",
+0.1
+],
+[
+"a7",
+"Pero ya había | demasiados | juegos de jardines. | Así que pensó: | ¡nadie va a | hacer uno | con zombis!",
+0.12
+],
+[
+"a8",
+"Además, | necesitaba | un enemigo lento. | Plantas contra | guepardos... | ¡no iba | a funcionar!",
+0.12
+],
+[
+"b1",
+"Secreto dos: | ¡el girasol | no existía! | Antes había | unos tubérculos: | los regabas, | los arrancabas... | ¡y los vendías!",
+0.42
+],
+[
+"b2",
+"¿Y el | lanzaguisantes? | Nació siendo | un tomate... | ¡que escupía!",
+0.16
+],
+[
+"c1",
+"Secreto tres: | ¡hubo una | planta que | detenía | el tiempo!",
+0.42
+],
+[
+"c2",
+"Y nadie | la recuerda, | porque... | ¡la borraron!",
+2.05
+],
+[
+"d1",
+"Secreto cuatro: | casi todo | el tiempo | se llamó | Lon of de Ded. | El césped de | los muertos. | ¡Un chiste con | una película | de zombis!",
+0.42
+],
+[
+"d2",
+"Para pedir | permiso, | el creador | se grabó | disfrazado de | zombi programador, | ¡gruñéndole a la | computadora!",
+0.16
+],
+[
+"d3",
+"¿La respuesta? | No.",
+0.16
+],
+[
+"d4",
+"Así que volvió | el nombre | de prueba. | Sí: | ¡Plantas contra | Zombis era | el nombre | provisional!",
+0.22
+],
+[
+"e1",
+"Secreto cinco: | el zombi | del periódico | se convirtió... | ¡leyendo en | el baño! | El hermano | del creador | lo vio, | y preguntó: | ¿ese es papá?",
+0.42
+],
+[
+"f1",
+"Secreto seis: | ¡hubo unas | olimpiadas | de zombis! | Se llamaban | Sámer Bréins. | Había boxeador, | ciclista, | ¡y hasta | un arquero!",
+0.42
+],
+[
+"f2",
+"Pero no era | un juego normal: | ¡era un | tragamonedas | virtual! | Salió en | dos mil doce, | justo antes de | los Olímpicos.",
+0.14
+],
+[
+"g0",
+"¿Vas contando? | Faltan cuatro... | y el último | duele.",
+0.4
+],
+[
+"g1",
+"Secreto siete: | el zombi bailarín | se parecía | demasiado a | Máicol Yákson. | Sus herederos | reclamaron... | ¡y lo cambiaron | por uno | de discoteca!",
+0.4
+],
+[
+"h1",
+"Secreto ocho: | Bíli Áilish | dijo que | un pedazo de | Bad Gai es, | literalmente, | Plantas contra | Zombis.",
+0.42
+],
+[
+"h2",
+"Escúchala | otra vez. | ¡Ya no vas a | poder ignorarlo!",
+0.18
+],
+[
+"i1",
+"Secreto nueve: | termina la | aventura, | vuelve a empezar, | y en el nivel | cuatro diez | aparece alguien | que nadie | te presentó: | ¡el yeti!",
+0.42
+],
+[
+"i2",
+"Véncelo antes | de que huya... | ¡y suelta | diamantes!",
+0.14
+],
+[
+"j1",
+"Y el diez. | En los archivos | del juego | quedaron cosas | escondidas: | un girasol | gigante, | una ardilla... | ¡y zombis que | nunca salieron!",
+0.42
+],
+[
+"j2",
+"Uno de ellos... | paseaba | a su perro.",
+0.22
+],
+[
+"j3",
+"Un momento. | ¿Un perro? | ¿Borraron... | al perro?",
+0.55
+],
+[
+"j4",
+"Pues hoy, | un perro sí | entra al juego. | ¡Yo!",
+0.5
+],
+[
+"k1",
+"Soy Pípe. | Cuéntame: | ¿cuál era | tu planta | favorita?",
+0.62
+],
+[
+"k2",
+"Y recuerda: | cada patita | tiene una historia | que contar.",
+0.22
+]
+],
+"final": 3.6,
+"pausas": {
+",": 0.12,
+".": 0.24,
+"!": 0.24,
+"?": 0.42,
+":": 0.2,
+"…": 0.34,
+"": 0.07
+}
+}
